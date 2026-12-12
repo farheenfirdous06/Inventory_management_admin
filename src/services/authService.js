@@ -1,0 +1,159 @@
+import {
+  ACTIVE_ACCOUNT_STATUS,
+  PENDING_ACCOUNT_STATUS,
+  findDynamicRoleById,
+} from '@/data/mockRoles'
+import { INITIAL_MOCK_USERS } from '@/data/mockUsers'
+
+const USERS_STORAGE_KEY = 'stockflow_mock_users_v3'
+const SESSION_STORAGE_KEY = 'stockflow_auth_session_v3'
+
+function readStoredUsers() {
+  try {
+    const raw = localStorage.getItem(USERS_STORAGE_KEY)
+    if (!raw) {
+      localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(INITIAL_MOCK_USERS))
+      return [...INITIAL_MOCK_USERS]
+    }
+    const parsed = JSON.parse(raw)
+    return Array.isArray(parsed) && parsed.length > 0 ? parsed : [...INITIAL_MOCK_USERS]
+  } catch {
+    return [...INITIAL_MOCK_USERS]
+  }
+}
+
+function writeStoredUsers(users) {
+  localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users))
+}
+
+function hydrateSafeUser(user) {
+  const { password: _password, ...withoutPassword } = user
+  const assignedRole = findDynamicRoleById(user.roleId)
+  const accountStatus =
+    assignedRole && user.accountStatus !== PENDING_ACCOUNT_STATUS
+      ? ACTIVE_ACCOUNT_STATUS
+      : PENDING_ACCOUNT_STATUS
+
+  return {
+    ...withoutPassword,
+    accountStatus,
+    assignedRole,
+  }
+}
+
+function persistSession(safeUser, rememberMe = true) {
+  const payload = JSON.stringify({
+    user: safeUser,
+    authenticatedAt: new Date().toISOString(),
+  })
+
+  if (rememberMe) {
+    localStorage.setItem(SESSION_STORAGE_KEY, payload)
+    sessionStorage.removeItem(SESSION_STORAGE_KEY)
+  } else {
+    sessionStorage.setItem(SESSION_STORAGE_KEY, payload)
+    localStorage.removeItem(SESSION_STORAGE_KEY)
+  }
+}
+
+export function getCurrentSessionUser() {
+  try {
+    const raw =
+      localStorage.getItem(SESSION_STORAGE_KEY) ||
+      sessionStorage.getItem(SESSION_STORAGE_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw)
+    if (!parsed?.user) return null
+    return hydrateSafeUser(parsed.user)
+  } catch {
+    return null
+  }
+}
+
+export async function loginUser({ email, password, rememberMe = true }) {
+  await new Promise((resolve) => setTimeout(resolve, 400))
+
+  const normalizedEmail = email.trim().toLowerCase()
+  const users = readStoredUsers()
+  const matched = users.find(
+    (item) => item.email.toLowerCase() === normalizedEmail && item.password === password,
+  )
+
+  if (!matched) {
+    throw new Error('Invalid email or password. Please verify your credentials.')
+  }
+
+  if (matched.accountStatus === 'disabled') {
+    throw new Error('This account has been deactivated. Contact your workspace administrator.')
+  }
+
+  const safeUser = hydrateSafeUser(matched)
+  persistSession(safeUser, rememberMe)
+  return safeUser
+}
+
+export async function registerUser({ fullName, email, phone, password }) {
+  await new Promise((resolve) => setTimeout(resolve, 450))
+
+  const normalizedEmail = email.trim().toLowerCase()
+  const users = readStoredUsers()
+
+  const exists = users.some((item) => item.email.toLowerCase() === normalizedEmail)
+  if (exists) {
+    throw new Error('An account with this email address is already registered.')
+  }
+
+  const newUser = {
+    id: `USR-${1000 + users.length + 1}`,
+    fullName: fullName.trim(),
+    email: normalizedEmail,
+    phone: phone.trim(),
+    emailVerified: true,
+    phoneVerified: true,
+    password,
+    roleId: null,
+    accountStatus: PENDING_ACCOUNT_STATUS,
+    warehouse: 'Pending Assignment',
+    createdAt: new Date().toISOString(),
+  }
+
+  writeStoredUsers([...users, newUser])
+  return {
+    user: hydrateSafeUser(newUser),
+    message:
+      'Your account has been created with a Pending Role Assignment status. An administrator will assign your role and permissions.',
+  }
+}
+
+export async function requestPasswordReset(email) {
+  await new Promise((resolve) => setTimeout(resolve, 400))
+
+  const normalizedEmail = email.trim().toLowerCase()
+  const users = readStoredUsers()
+  const matched = users.find((item) => item.email.toLowerCase() === normalizedEmail)
+
+  if (!matched) {
+    throw new Error('No workspace account was found for that email address.')
+  }
+
+  return {
+    email: matched.email,
+    message: `Password reset instructions have been prepared for ${matched.email}.`,
+  }
+}
+
+export function logoutUser() {
+  localStorage.removeItem(SESSION_STORAGE_KEY)
+  sessionStorage.removeItem(SESSION_STORAGE_KEY)
+}
+
+export function getDemoAccountsWithRoles() {
+  return INITIAL_MOCK_USERS.map((user) => ({
+    ...hydrateSafeUser(user),
+    password: user.password,
+  }))
+}
+
+export function generateMockOtp() {
+  return String(Math.floor(100000 + Math.random() * 900000))
+}
