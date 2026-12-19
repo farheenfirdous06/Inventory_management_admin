@@ -8,6 +8,11 @@ export const PERMISSIONS = {
   INVENTORY_DELETE: 'inventory.delete',
   INVENTORY_ADJUST: 'inventory.adjust',
 
+  CATEGORIES_VIEW: 'categories.view',
+  CATEGORIES_CREATE: 'categories.create',
+  CATEGORIES_EDIT: 'categories.edit',
+  CATEGORIES_DELETE: 'categories.delete',
+
   WAREHOUSES_VIEW: 'warehouses.view',
   WAREHOUSES_MANAGE: 'warehouses.manage',
 
@@ -57,6 +62,17 @@ export const PERMISSION_MODULES = [
       { key: PERMISSIONS.INVENTORY_EDIT, label: 'Edit SKU details', action: 'edit' },
       { key: PERMISSIONS.INVENTORY_DELETE, label: 'Archive or delete SKUs', action: 'delete' },
       { key: PERMISSIONS.INVENTORY_ADJUST, label: 'Adjust stock quantities', action: 'adjust' },
+    ],
+  },
+  {
+    moduleKey: 'categories',
+    moduleLabel: 'Categories & Hierarchy',
+    description: 'Organize main categories, nested subcategories, and product taxonomy.',
+    permissions: [
+      { key: PERMISSIONS.CATEGORIES_VIEW, label: 'View categories & tree', action: 'view' },
+      { key: PERMISSIONS.CATEGORIES_CREATE, label: 'Create categories & subcategories', action: 'create' },
+      { key: PERMISSIONS.CATEGORIES_EDIT, label: 'Edit & move categories', action: 'edit' },
+      { key: PERMISSIONS.CATEGORIES_DELETE, label: 'Delete & reassign categories', action: 'delete' },
     ],
   },
   {

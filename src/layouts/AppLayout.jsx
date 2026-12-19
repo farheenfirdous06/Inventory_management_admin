@@ -27,7 +27,12 @@ export function AppLayout({ children }) {
     const allItems = navigationGroups.flatMap((group) =>
       group.items.map((item) => ({ ...item, groupLabel: group.label })),
     )
-    const activeItem = allItems.find((item) => item.to === location.pathname)
+    const activeItem =
+      allItems.find((item) => item.to === location.pathname) ||
+      allItems.find(
+        (item) =>
+          item.to !== homePath && location.pathname.startsWith(`${item.to}/`),
+      )
     const roleLabel = user?.assignedRole?.name || 'Workspace'
 
     if (location.pathname === profilePath) {
@@ -40,6 +45,74 @@ export function AppLayout({ children }) {
     if (activeItem) {
       if (activeItem.to === homePath) {
         return [{ label: roleLabel }, { label: activeItem.label }]
+      }
+      if (location.pathname !== activeItem.to) {
+        const isCategoriesRoute = activeItem.to.includes('/categories')
+        const isSuppliersRoute = activeItem.to.includes('/suppliers')
+        const isOrdersRoute = activeItem.to.includes('/orders')
+        const isSalesRoute = activeItem.to.includes('/sales')
+        const isWarehousesRoute = activeItem.to.includes('/warehouses')
+        const isMovementsRoute = activeItem.to.includes('/movements')
+        const isUsersRoute = activeItem.to.includes('/users')
+        const isRolesRoute = activeItem.to.includes('/roles')
+        const entityName = isCategoriesRoute
+          ? 'Category'
+          : isSuppliersRoute
+            ? 'Supplier'
+            : isOrdersRoute
+              ? 'Purchase Order'
+              : isSalesRoute
+                ? 'Sales Order'
+                : isWarehousesRoute
+                  ? 'Warehouse'
+                  : isUsersRoute
+                    ? 'User'
+                    : isRolesRoute
+                      ? 'Role'
+                      : 'Product'
+        const subTrail =
+          isOrdersRoute && location.pathname.endsWith('/reports')
+            ? 'Purchase Reports'
+            : isSalesRoute && location.pathname.endsWith('/customers')
+              ? 'Customers'
+              : isSalesRoute && location.pathname.includes('/customers/')
+                ? 'Customer Details'
+                : isSalesRoute && location.pathname.endsWith('/invoices')
+                  ? 'Invoices'
+                  : isSalesRoute && location.pathname.includes('/invoices/')
+                    ? 'GST Invoice'
+                    : isSalesRoute && location.pathname.endsWith('/returns')
+                      ? 'Sales Returns'
+                      : isSalesRoute && location.pathname.endsWith('/reports')
+                        ? 'Sales Reports'
+                        : isMovementsRoute && location.pathname.includes('/stock/')
+                          ? 'Product Stock Details'
+                          : isMovementsRoute && location.pathname.endsWith('/adjustments')
+                            ? 'Stock Adjustments'
+                            : isMovementsRoute && location.pathname.endsWith('/transfers')
+                              ? 'Stock Transfers'
+                              : isMovementsRoute && location.pathname.includes('/transfers/')
+                                ? 'Transfer Details'
+                                : isMovementsRoute && location.pathname.endsWith('/ledger')
+                                  ? 'Movement History'
+                                  : isMovementsRoute && location.pathname.endsWith('/alerts')
+                                    ? 'Stock Alerts'
+                                    : isMovementsRoute && location.pathname.endsWith('/valuation')
+                                      ? 'Inventory Valuation'
+                                      : isMovementsRoute && location.pathname.endsWith('/reports')
+                                        ? 'Inventory Reports'
+                                        : isMovementsRoute && location.pathname.endsWith('/settings')
+                                          ? 'Inventory Settings'
+                                          : location.pathname.endsWith('/new')
+                                            ? `Add ${entityName}`
+                                            : location.pathname.endsWith('/edit')
+                                              ? `Edit ${entityName}`
+                                              : `${entityName} Details`
+        return [
+          { label: roleLabel, to: homePath },
+          { label: activeItem.label, to: activeItem.to },
+          { label: subTrail },
+        ]
       }
       return [
         { label: roleLabel, to: homePath },

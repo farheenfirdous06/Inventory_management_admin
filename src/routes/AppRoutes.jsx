@@ -12,7 +12,48 @@ import { PendingApprovalPage } from '@/pages/auth/PendingApprovalPage'
 import { RegisterPage } from '@/pages/auth/RegisterPage'
 import { UnauthorizedPage } from '@/pages/auth/UnauthorizedPage'
 import { ManagerHome } from '@/pages/manager/ManagerHome'
+import { CategoryDetailPage } from '@/pages/categories/CategoryDetailPage'
+import { CategoryFormPage } from '@/pages/categories/CategoryFormPage'
+import { CategoryListPage } from '@/pages/categories/CategoryListPage'
+import { InventoryDashboardPage } from '@/pages/inventory/InventoryDashboardPage'
+import { InventoryReportsPage } from '@/pages/inventory/InventoryReportsPage'
+import { InventorySettingsPage } from '@/pages/inventory/InventorySettingsPage'
+import { InventoryValuationPage } from '@/pages/inventory/InventoryValuationPage'
+import { StockAdjustmentsPage } from '@/pages/inventory/StockAdjustmentsPage'
+import { StockAlertsPage } from '@/pages/inventory/StockAlertsPage'
+import { StockDetailPage } from '@/pages/inventory/StockDetailPage'
+import { StockMovementsPage } from '@/pages/inventory/StockMovementsPage'
+import { StockTransferDetailPage } from '@/pages/inventory/StockTransferDetailPage'
+import { StockTransfersPage } from '@/pages/inventory/StockTransfersPage'
+import { WarehouseDetailPage } from '@/pages/inventory/WarehouseDetailPage'
+import { WarehousesPage } from '@/pages/inventory/WarehousesPage'
+import { ProductDetailPage } from '@/pages/products/ProductDetailPage'
+import { ProductFormPage } from '@/pages/products/ProductFormPage'
+import { ProductListPage } from '@/pages/products/ProductListPage'
+import { InboundReceivingPage } from '@/pages/purchases/InboundReceivingPage'
+import { PurchaseDetailPage } from '@/pages/purchases/PurchaseDetailPage'
+import { PurchaseFormPage } from '@/pages/purchases/PurchaseFormPage'
+import { PurchaseListPage } from '@/pages/purchases/PurchaseListPage'
+import { PurchaseReportsPage } from '@/pages/purchases/PurchaseReportsPage'
+import { CustomerDetailPage } from '@/pages/sales/CustomerDetailPage'
+import { CustomersPage } from '@/pages/sales/CustomersPage'
+import { InvoiceDetailPage } from '@/pages/sales/InvoiceDetailPage'
+import { InvoicesPage } from '@/pages/sales/InvoicesPage'
+import { SalesDetailPage } from '@/pages/sales/SalesDetailPage'
+import { SalesFormPage } from '@/pages/sales/SalesFormPage'
+import { SalesListPage } from '@/pages/sales/SalesListPage'
+import { SalesReportsPage } from '@/pages/sales/SalesReportsPage'
+import { SalesReturnsPage } from '@/pages/sales/SalesReturnsPage'
+import { SupplierDetailPage } from '@/pages/suppliers/SupplierDetailPage'
+import { SupplierFormPage } from '@/pages/suppliers/SupplierFormPage'
+import { SupplierListPage } from '@/pages/suppliers/SupplierListPage'
 import { StaffHome } from '@/pages/staff/StaffHome'
+import { RoleDetailPage } from '@/pages/roles/RoleDetailPage'
+import { RoleFormPage } from '@/pages/roles/RoleFormPage'
+import { RoleListPage } from '@/pages/roles/RoleListPage'
+import { UserDetailPage } from '@/pages/users/UserDetailPage'
+import { UserFormPage } from '@/pages/users/UserFormPage'
+import { UserListPage } from '@/pages/users/UserListPage'
 import { ProtectedRoute } from '@/routes/ProtectedRoute'
 import { PublicOnlyRoute } from '@/routes/PublicOnlyRoute'
 import { getAuthenticatedHomePath } from '@/utils/validation'
@@ -25,23 +66,50 @@ function RootRedirect() {
   return <Navigate to="/login" replace />
 }
 
-const INVENTORY_ACTIONS = [
-  { label: 'Create SKU', permission: PERMISSIONS.INVENTORY_CREATE },
-  { label: 'Edit SKU', permission: PERMISSIONS.INVENTORY_EDIT },
-  { label: 'Adjust Stock', permission: PERMISSIONS.INVENTORY_ADJUST },
-  { label: 'Delete SKU', permission: PERMISSIONS.INVENTORY_DELETE },
+const PRODUCT_BASE_PATHS = [
+  '/admin/inventory',
+  '/manager/inventory',
+  '/staff/inventory',
+  '/workspace/inventory',
 ]
 
-const ORDER_ACTIONS = [
-  { label: 'Create PO', permission: PERMISSIONS.ORDERS_CREATE },
-  { label: 'Approve PO', permission: PERMISSIONS.ORDERS_APPROVE },
-  { label: 'Receive Shipment', permission: PERMISSIONS.ORDERS_RECEIVE },
+const CATEGORY_BASE_PATHS = [
+  '/admin/categories',
+  '/manager/categories',
+  '/staff/categories',
+  '/workspace/categories',
 ]
 
-const MOVEMENT_ACTIONS = [
-  { label: 'Transfer Stock', permission: PERMISSIONS.MOVEMENTS_TRANSFER },
-  { label: 'Dispatch Order', permission: PERMISSIONS.MOVEMENTS_DISPATCH },
-  { label: 'Submit Cycle Count', permission: PERMISSIONS.MOVEMENTS_CYCLE_COUNT },
+const SUPPLIER_BASE_PATHS = [
+  '/admin/suppliers',
+  '/manager/suppliers',
+  '/workspace/suppliers',
+]
+
+const ORDER_BASE_PATHS = [
+  '/admin/orders',
+  '/manager/orders',
+  '/workspace/orders',
+]
+
+const SALES_BASE_PATHS = [
+  '/admin/sales',
+  '/manager/sales',
+  '/staff/sales',
+  '/workspace/sales',
+]
+
+const WAREHOUSE_BASE_PATHS = [
+  '/admin/warehouses',
+  '/manager/warehouses',
+  '/workspace/warehouses',
+]
+
+const INVENTORY_MOVEMENT_BASE_PATHS = [
+  '/admin/movements',
+  '/manager/movements',
+  '/staff/movements',
+  '/workspace/movements',
 ]
 
 const REPORT_ACTIONS = [
@@ -79,119 +147,289 @@ export function AppRoutes() {
           <Route path="/staff/profile" element={<AccountSummaryPage />} />
           <Route path="/workspace/profile" element={<AccountSummaryPage />} />
 
-          {/* Inventory module routes */}
+          {/* Product Management module routes (Phase 4.2) */}
           <Route element={<ProtectedRoute requiredPermissions={[PERMISSIONS.INVENTORY_VIEW]} />}>
-            {['/admin/inventory', '/manager/inventory', '/staff/inventory', '/workspace/inventory'].map(
-              (path) => (
-                <Route
-                  key={path}
-                  path={path}
-                  element={
-                    <WorkspaceModulePage
-                      title="Inventory & SKUs"
-                      description="Master catalog, stock levels, and SKU lifecycle permissions."
-                      requiredPermission={PERMISSIONS.INVENTORY_VIEW}
-                      actions={INVENTORY_ACTIONS}
-                    />
-                  }
-                />
-              ),
-            )}
+            {PRODUCT_BASE_PATHS.map((base) => (
+              <Route key={base} path={base} element={<ProductListPage />} />
+            ))}
+            {PRODUCT_BASE_PATHS.map((base) => (
+              <Route
+                key={`${base}-detail`}
+                path={`${base}/:productId`}
+                element={<ProductDetailPage />}
+              />
+            ))}
           </Route>
 
-          {/* Warehouses module routes */}
+          <Route element={<ProtectedRoute requiredPermissions={[PERMISSIONS.INVENTORY_CREATE]} />}>
+            {PRODUCT_BASE_PATHS.map((base) => (
+              <Route
+                key={`${base}-new`}
+                path={`${base}/new`}
+                element={<ProductFormPage />}
+              />
+            ))}
+          </Route>
+
+          <Route element={<ProtectedRoute requiredPermissions={[PERMISSIONS.INVENTORY_EDIT]} />}>
+            {PRODUCT_BASE_PATHS.map((base) => (
+              <Route
+                key={`${base}-edit`}
+                path={`${base}/:productId/edit`}
+                element={<ProductFormPage />}
+              />
+            ))}
+          </Route>
+
+          {/* Category & Subcategory Management module routes (Phase 4.3) */}
+          <Route element={<ProtectedRoute requiredPermissions={[PERMISSIONS.CATEGORIES_VIEW]} />}>
+            {CATEGORY_BASE_PATHS.map((base) => (
+              <Route key={base} path={base} element={<CategoryListPage />} />
+            ))}
+            {CATEGORY_BASE_PATHS.map((base) => (
+              <Route
+                key={`${base}-detail`}
+                path={`${base}/:categoryId`}
+                element={<CategoryDetailPage />}
+              />
+            ))}
+          </Route>
+
+          <Route element={<ProtectedRoute requiredPermissions={[PERMISSIONS.CATEGORIES_CREATE]} />}>
+            {CATEGORY_BASE_PATHS.map((base) => (
+              <Route
+                key={`${base}-new`}
+                path={`${base}/new`}
+                element={<CategoryFormPage />}
+              />
+            ))}
+          </Route>
+
+          <Route element={<ProtectedRoute requiredPermissions={[PERMISSIONS.CATEGORIES_EDIT]} />}>
+            {CATEGORY_BASE_PATHS.map((base) => (
+              <Route
+                key={`${base}-edit`}
+                path={`${base}/:categoryId/edit`}
+                element={<CategoryFormPage />}
+              />
+            ))}
+          </Route>
+
+          {/* Warehouses module routes (Phase 4.7) */}
           <Route element={<ProtectedRoute requiredPermissions={[PERMISSIONS.WAREHOUSES_VIEW]} />}>
-            {['/admin/warehouses', '/workspace/warehouses'].map((path) => (
+            {WAREHOUSE_BASE_PATHS.map((base) => (
+              <Route key={base} path={base} element={<WarehousesPage />} />
+            ))}
+            {WAREHOUSE_BASE_PATHS.map((base) => (
               <Route
-                key={path}
-                path={path}
-                element={
-                  <WorkspaceModulePage
-                    title="Warehouses"
-                    description="Regional facility capacity, bin layout, and hub operations."
-                    requiredPermission={PERMISSIONS.WAREHOUSES_VIEW}
-                    actions={[
-                      { label: 'Configure Hub', permission: PERMISSIONS.WAREHOUSES_MANAGE },
-                    ]}
-                  />
-                }
+                key={`${base}-detail`}
+                path={`${base}/:warehouseId`}
+                element={<WarehouseDetailPage />}
               />
             ))}
           </Route>
 
-          {/* Suppliers module routes */}
+          {/* Suppliers module routes (Phase 4.4) */}
           <Route element={<ProtectedRoute requiredPermissions={[PERMISSIONS.SUPPLIERS_VIEW]} />}>
-            {['/admin/suppliers', '/manager/suppliers'].map((path) => (
+            {SUPPLIER_BASE_PATHS.map((base) => (
+              <Route key={base} path={base} element={<SupplierListPage />} />
+            ))}
+            {SUPPLIER_BASE_PATHS.map((base) => (
               <Route
-                key={path}
-                path={path}
-                element={
-                  <WorkspaceModulePage
-                    title="Suppliers"
-                    description="Vendor profiles, procurement lead times, and contracts."
-                    requiredPermission={PERMISSIONS.SUPPLIERS_VIEW}
-                    actions={[
-                      { label: 'Manage Vendors', permission: PERMISSIONS.SUPPLIERS_MANAGE },
-                    ]}
-                  />
-                }
+                key={`${base}-detail`}
+                path={`${base}/:supplierId`}
+                element={<SupplierDetailPage />}
               />
             ))}
           </Route>
 
-          {/* Purchase Orders module routes */}
-          <Route element={<ProtectedRoute requiredPermissions={[PERMISSIONS.ORDERS_VIEW]} />}>
-            {['/admin/orders', '/manager/orders', '/workspace/orders'].map((path) => (
+          <Route element={<ProtectedRoute requiredPermissions={[PERMISSIONS.SUPPLIERS_MANAGE]} />}>
+            {SUPPLIER_BASE_PATHS.map((base) => (
               <Route
-                key={path}
-                path={path}
-                element={
-                  <WorkspaceModulePage
-                    title="Purchase Orders"
-                    description="Procurement requests, manager/admin approvals, and inbound receiving."
-                    requiredPermission={PERMISSIONS.ORDERS_VIEW}
-                    actions={ORDER_ACTIONS}
-                  />
-                }
+                key={`${base}-new`}
+                path={`${base}/new`}
+                element={<SupplierFormPage />}
+              />
+            ))}
+            {SUPPLIER_BASE_PATHS.map((base) => (
+              <Route
+                key={`${base}-edit`}
+                path={`${base}/:supplierId/edit`}
+                element={<SupplierFormPage />}
+              />
+            ))}
+          </Route>
+
+          {/* Purchase Orders module routes (Phase 4.5) */}
+          <Route element={<ProtectedRoute requiredPermissions={[PERMISSIONS.ORDERS_VIEW]} />}>
+            {ORDER_BASE_PATHS.map((base) => (
+              <Route key={base} path={base} element={<PurchaseListPage />} />
+            ))}
+            {ORDER_BASE_PATHS.map((base) => (
+              <Route
+                key={`${base}-reports`}
+                path={`${base}/reports`}
+                element={<PurchaseReportsPage />}
+              />
+            ))}
+            {ORDER_BASE_PATHS.map((base) => (
+              <Route
+                key={`${base}-detail`}
+                path={`${base}/:poId`}
+                element={<PurchaseDetailPage />}
+              />
+            ))}
+          </Route>
+
+          <Route element={<ProtectedRoute requiredPermissions={[PERMISSIONS.ORDERS_CREATE]} />}>
+            {ORDER_BASE_PATHS.map((base) => (
+              <Route
+                key={`${base}-new`}
+                path={`${base}/new`}
+                element={<PurchaseFormPage />}
+              />
+            ))}
+            {ORDER_BASE_PATHS.map((base) => (
+              <Route
+                key={`${base}-edit`}
+                path={`${base}/:poId/edit`}
+                element={<PurchaseFormPage />}
               />
             ))}
           </Route>
 
           {/* Staff Receiving route */}
           <Route element={<ProtectedRoute requiredPermissions={[PERMISSIONS.ORDERS_RECEIVE]} />}>
-            <Route
-              path="/staff/receiving"
-              element={
-                <WorkspaceModulePage
-                  title="Inbound Receiving"
-                  description="Check in incoming purchase order shipments into warehouse bins."
-                  requiredPermission={PERMISSIONS.ORDERS_RECEIVE}
-                  actions={[
-                    { label: 'Receive Shipment', permission: PERMISSIONS.ORDERS_RECEIVE },
-                  ]}
-                />
-              }
-            />
+            <Route path="/staff/receiving" element={<InboundReceivingPage />} />
           </Route>
 
-          {/* Stock Movements module routes */}
+          {/* Sales & Customer Management module routes (Phase 4.6) */}
+          <Route
+            element={
+              <ProtectedRoute
+                requiredPermissions={[PERMISSIONS.ORDERS_VIEW, PERMISSIONS.MOVEMENTS_DISPATCH]}
+                permissionMode="any"
+              />
+            }
+          >
+            {SALES_BASE_PATHS.map((base) => (
+              <Route key={base} path={base} element={<SalesListPage />} />
+            ))}
+            {SALES_BASE_PATHS.map((base) => (
+              <Route key={`${base}-customers`} path={`${base}/customers`} element={<CustomersPage />} />
+            ))}
+            {SALES_BASE_PATHS.map((base) => (
+              <Route
+                key={`${base}-customer-detail`}
+                path={`${base}/customers/:customerId`}
+                element={<CustomerDetailPage />}
+              />
+            ))}
+            {SALES_BASE_PATHS.map((base) => (
+              <Route key={`${base}-invoices`} path={`${base}/invoices`} element={<InvoicesPage />} />
+            ))}
+            {SALES_BASE_PATHS.map((base) => (
+              <Route
+                key={`${base}-invoice-detail`}
+                path={`${base}/invoices/:invoiceId`}
+                element={<InvoiceDetailPage />}
+              />
+            ))}
+            {SALES_BASE_PATHS.map((base) => (
+              <Route key={`${base}-returns`} path={`${base}/returns`} element={<SalesReturnsPage />} />
+            ))}
+            {SALES_BASE_PATHS.map((base) => (
+              <Route key={`${base}-reports`} path={`${base}/reports`} element={<SalesReportsPage />} />
+            ))}
+            {SALES_BASE_PATHS.map((base) => (
+              <Route key={`${base}-detail`} path={`${base}/:orderId`} element={<SalesDetailPage />} />
+            ))}
+          </Route>
+
+          <Route
+            element={
+              <ProtectedRoute
+                requiredPermissions={[PERMISSIONS.ORDERS_CREATE, PERMISSIONS.MOVEMENTS_DISPATCH]}
+                permissionMode="any"
+              />
+            }
+          >
+            {SALES_BASE_PATHS.map((base) => (
+              <Route key={`${base}-new`} path={`${base}/new`} element={<SalesFormPage />} />
+            ))}
+            {SALES_BASE_PATHS.map((base) => (
+              <Route key={`${base}-edit`} path={`${base}/:orderId/edit`} element={<SalesFormPage />} />
+            ))}
+          </Route>
+
+          {/* Inventory & Stock Management module routes (Phase 4.7) */}
           <Route element={<ProtectedRoute requiredPermissions={[PERMISSIONS.MOVEMENTS_VIEW]} />}>
-            {['/admin/movements', '/manager/movements', '/staff/movements', '/workspace/movements'].map(
-              (path) => (
-                <Route
-                  key={path}
-                  path={path}
-                  element={
-                    <WorkspaceModulePage
-                      title="Stock Movements"
-                      description="Auditable transfers, customer dispatches, and cycle counts."
-                      requiredPermission={PERMISSIONS.MOVEMENTS_VIEW}
-                      actions={MOVEMENT_ACTIONS}
-                    />
-                  }
-                />
-              ),
-            )}
+            {INVENTORY_MOVEMENT_BASE_PATHS.map((base) => (
+              <Route key={base} path={base} element={<InventoryDashboardPage />} />
+            ))}
+            {INVENTORY_MOVEMENT_BASE_PATHS.map((base) => (
+              <Route
+                key={`${base}-stock-detail`}
+                path={`${base}/stock/:productId`}
+                element={<StockDetailPage />}
+              />
+            ))}
+            {INVENTORY_MOVEMENT_BASE_PATHS.map((base) => (
+              <Route
+                key={`${base}-adjustments`}
+                path={`${base}/adjustments`}
+                element={<StockAdjustmentsPage />}
+              />
+            ))}
+            {INVENTORY_MOVEMENT_BASE_PATHS.map((base) => (
+              <Route
+                key={`${base}-transfers`}
+                path={`${base}/transfers`}
+                element={<StockTransfersPage />}
+              />
+            ))}
+            {INVENTORY_MOVEMENT_BASE_PATHS.map((base) => (
+              <Route
+                key={`${base}-transfer-detail`}
+                path={`${base}/transfers/:transferId`}
+                element={<StockTransferDetailPage />}
+              />
+            ))}
+            {INVENTORY_MOVEMENT_BASE_PATHS.map((base) => (
+              <Route
+                key={`${base}-ledger`}
+                path={`${base}/ledger`}
+                element={<StockMovementsPage />}
+              />
+            ))}
+            {INVENTORY_MOVEMENT_BASE_PATHS.map((base) => (
+              <Route
+                key={`${base}-alerts`}
+                path={`${base}/alerts`}
+                element={<StockAlertsPage />}
+              />
+            ))}
+            {INVENTORY_MOVEMENT_BASE_PATHS.map((base) => (
+              <Route
+                key={`${base}-valuation`}
+                path={`${base}/valuation`}
+                element={<InventoryValuationPage />}
+              />
+            ))}
+            {INVENTORY_MOVEMENT_BASE_PATHS.map((base) => (
+              <Route
+                key={`${base}-reports`}
+                path={`${base}/reports`}
+                element={<InventoryReportsPage />}
+              />
+            ))}
+            {INVENTORY_MOVEMENT_BASE_PATHS.map((base) => (
+              <Route
+                key={`${base}-settings`}
+                path={`${base}/settings`}
+                element={<InventorySettingsPage />}
+              />
+            ))}
           </Route>
 
           {/* Reports module routes */}
@@ -212,35 +450,42 @@ export function AppRoutes() {
             ))}
           </Route>
 
-          {/* Future Governance Module Routes (Phase 3 boundary only) */}
+          {/* User Management module routes (Phase 5.1) */}
           <Route element={<ProtectedRoute requiredPermissions={[PERMISSIONS.USERS_VIEW]} />}>
-            <Route
-              path="/admin/users"
-              element={
-                <WorkspaceModulePage
-                  title="User Directory"
-                  description="Operator provisioning and dynamic role assignment."
-                  requiredPermission={PERMISSIONS.USERS_VIEW}
-                  actions={[{ label: 'Manage Users', permission: PERMISSIONS.USERS_MANAGE }]}
-                  phaseNote="User Management UI is intentionally reserved for a future Admin phase. Only the RBAC route guard and layout integration are active in Phase 3."
-                />
-              }
-            />
+            {['/admin/users', '/manager/users', '/workspace/users'].map((base) => (
+              <Route key={base} path={base} element={<UserListPage />} />
+            ))}
+            {['/admin/users', '/manager/users', '/workspace/users'].map((base) => (
+              <Route key={`${base}-detail`} path={`${base}/:userId`} element={<UserDetailPage />} />
+            ))}
           </Route>
 
+          <Route element={<ProtectedRoute requiredPermissions={[PERMISSIONS.USERS_MANAGE]} />}>
+            {['/admin/users', '/manager/users', '/workspace/users'].map((base) => (
+              <Route key={`${base}-new`} path={`${base}/new`} element={<UserFormPage />} />
+            ))}
+            {['/admin/users', '/manager/users', '/workspace/users'].map((base) => (
+              <Route key={`${base}-edit`} path={`${base}/:userId/edit`} element={<UserFormPage />} />
+            ))}
+          </Route>
+
+          {/* Role Management module routes (Phase 5.2) */}
           <Route element={<ProtectedRoute requiredPermissions={[PERMISSIONS.ROLES_VIEW]} />}>
-            <Route
-              path="/admin/roles"
-              element={
-                <WorkspaceModulePage
-                  title="Roles & Permissions"
-                  description="Dynamic role definitions and module permission policies."
-                  requiredPermission={PERMISSIONS.ROLES_VIEW}
-                  actions={[{ label: 'Manage Roles', permission: PERMISSIONS.ROLES_MANAGE }]}
-                  phaseNote="Complete Role & Permission Management UI is intentionally reserved for a future Admin phase. The underlying dynamic RBAC engine is active in Phase 3."
-                />
-              }
-            />
+            {['/admin/roles', '/manager/roles', '/workspace/roles'].map((base) => (
+              <Route key={base} path={base} element={<RoleListPage />} />
+            ))}
+            {['/admin/roles', '/manager/roles', '/workspace/roles'].map((base) => (
+              <Route key={`${base}-detail`} path={`${base}/:roleId`} element={<RoleDetailPage />} />
+            ))}
+          </Route>
+
+          <Route element={<ProtectedRoute requiredPermissions={[PERMISSIONS.ROLES_MANAGE]} />}>
+            {['/admin/roles', '/manager/roles', '/workspace/roles'].map((base) => (
+              <Route key={`${base}-new`} path={`${base}/new`} element={<RoleFormPage />} />
+            ))}
+            {['/admin/roles', '/manager/roles', '/workspace/roles'].map((base) => (
+              <Route key={`${base}-edit`} path={`${base}/:roleId/edit`} element={<RoleFormPage />} />
+            ))}
           </Route>
 
           <Route element={<ProtectedRoute requiredPermissions={[PERMISSIONS.SETTINGS_VIEW]} />}>
