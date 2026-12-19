@@ -1,0 +1,49 @@
+import { NavLink } from 'react-router-dom'
+import {
+  BarChart3,
+  FileSpreadsheet,
+  RotateCcw,
+  ShoppingBag,
+  Users,
+} from 'lucide-react'
+
+export function SalesSubNav({ basePath = '/admin' }) {
+  const items = [
+    { label: 'Sales Orders', to: `${basePath}/sales`, end: true, icon: ShoppingBag },
+    { label: 'Customers', to: `${basePath}/sales/customers`, icon: Users },
+    { label: 'Invoices', to: `${basePath}/sales/invoices`, icon: FileSpreadsheet },
+    { label: 'Returns & Refunds', to: `${basePath}/sales/returns`, icon: RotateCcw },
+    { label: 'Sales Reports', to: `${basePath}/sales/reports`, icon: BarChart3 },
+  ]
+
+  return (
+    <div className="flex flex-wrap gap-1.5 rounded-2xl border border-slate-200/90 bg-white p-1.5 shadow-2xs">
+      {items.map((item) => {
+        const Icon = item.icon
+        return (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            end={item.end}
+            className={({ isActive }) =>
+              `inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
+                isActive
+                  ? 'bg-slate-950 text-white shadow-xs'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950'
+              }`
+            }
+          >
+            {({ isActive }) => (
+              <>
+                <Icon
+                  className={`h-3.5 w-3.5 ${isActive ? 'text-teal-400' : 'text-slate-400'}`}
+                />
+                <span>{item.label}</span>
+              </>
+            )}
+          </NavLink>
+        )
+      })}
+    </div>
+  )
+}
