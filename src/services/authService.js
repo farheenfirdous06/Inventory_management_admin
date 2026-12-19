@@ -5,10 +5,10 @@ import {
 } from '@/data/mockRoles'
 import { INITIAL_MOCK_USERS } from '@/data/mockUsers'
 
-const USERS_STORAGE_KEY = 'stockflow_mock_users_v3'
+export const USERS_STORAGE_KEY = 'stockflow_mock_users_v3'
 const SESSION_STORAGE_KEY = 'stockflow_auth_session_v3'
 
-function readStoredUsers() {
+export function readStoredUsers() {
   try {
     const raw = localStorage.getItem(USERS_STORAGE_KEY)
     if (!raw) {
@@ -16,23 +16,47 @@ function readStoredUsers() {
       return [...INITIAL_MOCK_USERS]
     }
     const parsed = JSON.parse(raw)
-    return Array.isArray(parsed) && parsed.length > 0 ? parsed : [...INITIAL_MOCK_USERS]
+    if (!Array.isArray(parsed) || parsed.length === 0) {
+      return [...INITIAL_MOCK_USERS]
+    }
+    // Seed any newly added mock directory accounts without overwriting edits/registrations
+    const existingIds = new Set(parsed.map((u) => u.id))
+    const existingEmails = new Set(parsed.map((u) => String(u.email || '').toLowerCase()))
+    const templateMap = new Map(INITIAL_MOCK_USERS.map((u) => [u.id, u]))
+    const enrichedExisting = parsed.map((u) => {
+      const tpl = templateMap.get(u.id)
+      return tpl ? { ...tpl, ...u } : u
+    })
+    const additions = INITIAL_MOCK_USERS.filter(
+      (u) => !existingIds.has(u.id) && !existingEmails.has(u.email.toLowerCase()),
+    )
+    if (additions.length > 0) {
+      const merged = [...enrichedExisting, ...additions]
+      localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(merged))
+      return merged
+    }
+    return enrichedExisting
   } catch {
     return [...INITIAL_MOCK_USERS]
   }
 }
 
-function writeStoredUsers(users) {
+export function writeStoredUsers(users) {
   localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users))
 }
 
 function hydrateSafeUser(user) {
   const { password: _password, ...withoutPassword } = user
   const assignedRole = findDynamicRoleById(user.roleId)
+  const rawStatus = String(user.accountStatus || '').toLowerCase()
   const accountStatus =
-    assignedRole && user.accountStatus !== PENDING_ACCOUNT_STATUS
-      ? ACTIVE_ACCOUNT_STATUS
-      : PENDING_ACCOUNT_STATUS
+    rawStatus === 'inactive' || rawStatus === 'disabled'
+      ? 'inactive'
+      : rawStatus === 'suspended'
+        ? 'suspended'
+        : assignedRole && user.accountStatus !== PENDING_ACCOUNT_STATUS
+          ? ACTIVE_ACCOUNT_STATUS
+          : PENDING_ACCOUNT_STATUS
 
   return {
     ...withoutPassword,
@@ -83,11 +107,26 @@ export async function loginUser({ email, password, rememberMe = true }) {
     throw new Error('Invalid email or password. Please verify your credentials.')
   }
 
-  if (matched.accountStatus === 'disabled') {
+  const rawStatus = String(matched.accountStatus || '').toLowerCase()
+  if (rawStatus === 'disabled' || rawStatus === 'inactive') {
     throw new Error('This account has been deactivated. Contact your workspace administrator.')
   }
+  if (rawStatus === 'suspended') {
+    throw new Error('This account has been suspended. Contact your workspace administrator.')
+  }
 
-  const safeUser = hydrateSafeUser(matched)
+  const now = new Date().toISOString()
+  const updatedUsers = users.map((item) =>
+    item.id === matched.id
+      ? {
+          ...item,
+          lastLoginAt: now,
+        }
+      : item,
+  )
+  writeStoredUsers(updatedUsers)
+
+  const safeUser = hydrateSafeUser({ ...matched, lastLoginAt: now })
   persistSession(safeUser, rememberMe)
   return safeUser
 }
