@@ -12,7 +12,6 @@ import {
 import { AuthBrandPanel } from '@/components/AuthBrandPanel'
 import {
   AlertBanner,
-  Badge,
   Button,
   Checkbox,
   FormField,
@@ -243,7 +242,6 @@ export function LoginPage() {
                   <Sparkles className="h-3.5 w-3.5 text-teal-700" />
                   Quick-Fill Demo Accounts
                 </span>
-                <Badge tone="neutral">Mock Data</Badge>
               </div>
 
               <div className="grid gap-2 sm:grid-cols-2">
@@ -305,7 +303,7 @@ export function LoginPage() {
         open={helpOpen}
         onClose={() => setHelpOpen(false)}
         title="Workspace Access Guide"
-        description="How authentication and dynamic roles work in Phase 2"
+        description="Overview of workspace access and account statuses"
         footer={<Button onClick={() => setHelpOpen(false)}>Got it</Button>}
       >
         <div className="space-y-3 text-xs leading-relaxed text-slate-600">

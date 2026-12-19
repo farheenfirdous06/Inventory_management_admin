@@ -1,3 +1,5 @@
+import { listProducts } from '../services/productService.js'
+
 export const REFERENCE_TODAY = '2026-12-11'
 
 export const DATE_RANGE_OPTIONS = [
@@ -616,6 +618,13 @@ export function getDashboardSnapshot({ dateRange = '7d', customStart, customEnd 
   const bounds = resolveDateBounds(dateRange, customStart, customEnd)
   const trendMeta = RANGE_TREND_META[dateRange] || RANGE_TREND_META['7d']
 
+  const liveProducts = listProducts().map((p) => ({
+    ...p,
+    stockQty: p.currentStock ?? p.stockQty ?? 0,
+    reorderPoint: p.reorderLevel ?? p.reorderPoint ?? 0,
+    unitCost: p.purchasePrice ?? p.unitCost ?? 0,
+  }))
+
   const filteredSales = MOCK_SALES.filter(
     (s) => s.date >= bounds.start && s.date <= bounds.end,
   )
@@ -623,17 +632,17 @@ export function getDashboardSnapshot({ dateRange = '7d', customStart, customEnd 
     (p) => p.date >= bounds.start && p.date <= bounds.end,
   )
 
-  const totalProducts = MOCK_PRODUCTS.length
-  const totalStockQty = MOCK_PRODUCTS.reduce((sum, p) => sum + p.stockQty, 0)
-  const totalInventoryValue = MOCK_PRODUCTS.reduce(
+  const totalProducts = liveProducts.length
+  const totalStockQty = liveProducts.reduce((sum, p) => sum + p.stockQty, 0)
+  const totalInventoryValue = liveProducts.reduce(
     (sum, p) => sum + p.stockQty * p.unitCost,
     0,
   )
   const totalSuppliers = MOCK_SUPPLIERS.length
   const totalCustomers = MOCK_CUSTOMERS.length
 
-  const outOfStockProducts = MOCK_PRODUCTS.filter((p) => p.stockQty <= 0)
-  const lowStockProducts = MOCK_PRODUCTS.filter(
+  const outOfStockProducts = liveProducts.filter((p) => p.stockQty <= 0)
+  const lowStockProducts = liveProducts.filter(
     (p) => p.stockQty > 0 && p.stockQty <= p.reorderPoint,
   )
   const alertProducts = [...outOfStockProducts, ...lowStockProducts].map((p) => ({
@@ -648,7 +657,7 @@ export function getDashboardSnapshot({ dateRange = '7d', customStart, customEnd 
 
   // Inventory by Category
   const categoryTotals = new Map()
-  MOCK_PRODUCTS.forEach((p) => {
+  liveProducts.forEach((p) => {
     const existing = categoryTotals.get(p.category) || {
       name: p.category,
       value: 0,
@@ -669,30 +678,31 @@ export function getDashboardSnapshot({ dateRange = '7d', customStart, customEnd 
     .sort((a, b) => b.value - a.value)
 
   // Stock Status breakdown
-  const inStockCount = MOCK_PRODUCTS.filter((p) => getProductStockStatus(p) === 'In Stock').length
+  const inStockCount = liveProducts.filter((p) => getProductStockStatus(p) === 'In Stock').length
+  const safeDenominator = Math.max(1, totalProducts)
   const stockStatus = [
     {
       name: 'In Stock',
       count: inStockCount,
-      percentage: Math.round((inStockCount / totalProducts) * 100),
+      percentage: Math.round((inStockCount / safeDenominator) * 100),
       color: STOCK_STATUS_COLOR_MAP['In Stock'],
     },
     {
       name: 'Low Stock',
       count: lowStockProducts.length,
-      percentage: Math.round((lowStockProducts.length / totalProducts) * 100),
+      percentage: Math.round((lowStockProducts.length / safeDenominator) * 100),
       color: STOCK_STATUS_COLOR_MAP['Low Stock'],
     },
     {
       name: 'Out of Stock',
       count: outOfStockProducts.length,
-      percentage: Math.round((outOfStockProducts.length / totalProducts) * 100),
+      percentage: Math.round((outOfStockProducts.length / safeDenominator) * 100),
       color: STOCK_STATUS_COLOR_MAP['Out of Stock'],
     },
   ]
 
   // Top Selling Products derived from filteredSales
-  const productMap = new Map(MOCK_PRODUCTS.map((p) => [p.sku, p]))
+  const productMap = new Map(liveProducts.map((p) => [p.sku, p]))
   const salesBySku = new Map()
   filteredSales.forEach((sale) => {
     const product = productMap.get(sale.sku)

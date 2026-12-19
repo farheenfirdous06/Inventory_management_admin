@@ -90,7 +90,7 @@ export function WorkspaceModulePage({
                 <p className="font-semibold">Route &amp; Layout Shell Verified</p>
                 <p className="leading-relaxed text-emerald-800">
                   {phaseNote ||
-                    'This module route is integrated with AppLayout, dynamic breadcrumbs, global search, and RBAC permission guards. Full transactional UI will be implemented in Phase 4+.'}
+                    'Access is governed by active role permissions for this workspace module.'}
                 </p>
               </div>
             </div>

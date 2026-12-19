@@ -16,6 +16,7 @@ export { Modal } from '@/components/ui/Modal'
 export { AlertBanner } from '@/components/ui/Notification'
 export { OtpVerificationBox } from '@/components/ui/OtpVerificationBox'
 export { PageHeader } from '@/components/ui/PageHeader'
+export { Pagination } from '@/components/ui/Pagination'
 export { Select } from '@/components/ui/Select'
 export {
   Table,

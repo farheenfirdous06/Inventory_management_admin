@@ -16,7 +16,6 @@ import { TopSellingProductsCard } from '@/components/dashboard/TopSellingProduct
 import { AlertBanner } from '@/components/ui'
 import { PERMISSIONS } from '@/config/permissions'
 import {
-  MOCK_PRODUCTS,
   REFERENCE_TODAY,
   formatCurrencyINR,
   getDashboardSnapshot,
@@ -24,6 +23,7 @@ import {
 } from '@/data/mockDashboardData'
 import { useAuth } from '@/hooks/useAuth'
 import { usePermission } from '@/hooks/usePermission'
+import { listProducts } from '@/services/productService'
 
 export function DashboardPage() {
   const { user } = useAuth()
@@ -55,6 +55,7 @@ export function DashboardPage() {
 
   const handleQuickAction = (actionType) => {
     if (actionType !== 'export') return
+    const liveProducts = listProducts()
     const headers = [
       'SKU',
       'Product',
@@ -65,15 +66,15 @@ export function DashboardPage() {
       'Unit Cost (INR)',
       'Status',
     ]
-    const rows = MOCK_PRODUCTS.map((p) => [
+    const rows = liveProducts.map((p) => [
       p.sku,
       `"${p.name.replace(/"/g, '""')}"`,
       p.category,
       `"${p.warehouse}"`,
-      p.stockQty,
-      p.reorderPoint,
-      p.unitCost,
-      getProductStockStatus(p),
+      p.currentStock,
+      p.reorderLevel,
+      p.purchasePrice,
+      getProductStockStatus({ stockQty: p.currentStock, reorderPoint: p.reorderLevel }),
     ])
     const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n')
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
@@ -83,7 +84,7 @@ export function DashboardPage() {
     link.download = `stockflow-dashboard-snapshot-${dateRange}.csv`
     link.click()
     URL.revokeObjectURL(url)
-    setToastMessage(`Exported inventory snapshot CSV (${MOCK_PRODUCTS.length} SKUs).`)
+    setToastMessage(`Exported inventory snapshot CSV (${liveProducts.length} SKUs).`)
   }
 
   const handleSelectKpi = (kpiId) => {

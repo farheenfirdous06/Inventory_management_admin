@@ -4,7 +4,6 @@ import { ArrowLeft, Boxes, Mail, ShieldCheck } from 'lucide-react'
 import { AuthBrandPanel } from '@/components/AuthBrandPanel'
 import {
   AlertBanner,
-  Badge,
   Button,
   FormField,
 } from '@/components/ui'
@@ -57,8 +56,6 @@ export function ForgotPasswordPage() {
               <p className="text-[11px] text-slate-500">Account Recovery</p>
             </div>
           </div>
-
-          <Badge tone="neutral">Mock Mode</Badge>
         </header>
 
         <main className="my-auto py-8">
@@ -96,7 +93,7 @@ export function ForgotPasswordPage() {
                 <AlertBanner
                   tone="success"
                   title="Reset instructions prepared"
-                  message={`${successMessage} (Mock mode: no external email is sent.)`}
+                  message={successMessage}
                 />
                 <Link to="/login" className="block">
                   <Button variant="outline" className="w-full" size="lg">

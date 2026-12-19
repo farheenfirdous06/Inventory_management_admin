@@ -69,7 +69,7 @@ export function DashboardWelcome({
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => navigate(`${basePath}/inventory`)}
+                onClick={() => navigate(`${basePath}/inventory/new`)}
               >
                 <PackagePlus className="h-3.5 w-3.5 text-teal-700" />
                 Add Product
