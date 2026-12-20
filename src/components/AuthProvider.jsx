@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AuthContext } from '@/hooks/authContext'
 import {
   getCurrentSessionUser,
@@ -9,6 +9,15 @@ import {
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => getCurrentSessionUser())
+
+  useEffect(() => {
+    const refreshSessionRole = () => {
+      const refreshed = getCurrentSessionUser()
+      setUser(refreshed)
+    }
+    window.addEventListener('stockflow:roles-updated', refreshSessionRole)
+    return () => window.removeEventListener('stockflow:roles-updated', refreshSessionRole)
+  }, [])
 
   const login = useCallback(async (credentials) => {
     const authenticatedUser = await loginUser(credentials)

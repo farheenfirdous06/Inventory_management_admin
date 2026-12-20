@@ -8,6 +8,19 @@ export const ROLE_STATUSES = ['Active', 'Inactive']
 export const CRITICAL_SYSTEM_ROLE_IDS = ['role_admin']
 
 const ROLES_STORAGE_KEY = 'stockflow_dynamic_roles_v4'
+const RETIRED_PERMISSION_KEYS = new Set([
+  'inventory.import',
+  'inventory.print',
+  'customers.export',
+  'permissions.delete',
+  'permissions.approve',
+  'orders.reject',
+  'orders.print',
+  'sales.print',
+  'movements.print',
+  'finance.print',
+  'reports.print',
+])
 
 const DEFAULT_ROLE_METADATA = {
   role_admin: {
@@ -82,22 +95,42 @@ export const INITIAL_DYNAMIC_ROLES = [
       PERMISSIONS.INVENTORY_CREATE,
       PERMISSIONS.INVENTORY_EDIT,
       PERMISSIONS.INVENTORY_ADJUST,
+      PERMISSIONS.INVENTORY_EXPORT,
       PERMISSIONS.CATEGORIES_VIEW,
       PERMISSIONS.CATEGORIES_CREATE,
       PERMISSIONS.CATEGORIES_EDIT,
       PERMISSIONS.CATEGORIES_DELETE,
       PERMISSIONS.WAREHOUSES_VIEW,
       PERMISSIONS.SUPPLIERS_VIEW,
+      PERMISSIONS.SUPPLIERS_CREATE,
+      PERMISSIONS.SUPPLIERS_EDIT,
       PERMISSIONS.SUPPLIERS_MANAGE,
       PERMISSIONS.ORDERS_VIEW,
       PERMISSIONS.ORDERS_CREATE,
+      PERMISSIONS.ORDERS_EDIT,
       PERMISSIONS.ORDERS_APPROVE,
+      PERMISSIONS.ORDERS_EXPORT,
       PERMISSIONS.ORDERS_RECEIVE,
+      PERMISSIONS.SALES_VIEW,
+      PERMISSIONS.SALES_CREATE,
+      PERMISSIONS.SALES_EDIT,
+      PERMISSIONS.SALES_APPROVE,
+      PERMISSIONS.SALES_EXPORT,
+      PERMISSIONS.CUSTOMERS_VIEW,
+      PERMISSIONS.CUSTOMERS_CREATE,
+      PERMISSIONS.CUSTOMERS_EDIT,
       PERMISSIONS.MOVEMENTS_VIEW,
+      PERMISSIONS.MOVEMENTS_CREATE,
+      PERMISSIONS.MOVEMENTS_EDIT,
+      PERMISSIONS.MOVEMENTS_APPROVE,
       PERMISSIONS.MOVEMENTS_TRANSFER,
       PERMISSIONS.MOVEMENTS_CYCLE_COUNT,
+      PERMISSIONS.MOVEMENTS_EXPORT,
+      PERMISSIONS.FINANCE_VIEW,
+      PERMISSIONS.FINANCE_CREATE,
       PERMISSIONS.REPORTS_VIEW,
       PERMISSIONS.REPORTS_EXPORT,
+      PERMISSIONS.NOTIFICATIONS_VIEW,
     ],
   },
   {
@@ -120,9 +153,13 @@ export const INITIAL_DYNAMIC_ROLES = [
       PERMISSIONS.CATEGORIES_VIEW,
       PERMISSIONS.ORDERS_VIEW,
       PERMISSIONS.ORDERS_RECEIVE,
+      PERMISSIONS.SALES_VIEW,
+      PERMISSIONS.SALES_CREATE,
+      PERMISSIONS.CUSTOMERS_VIEW,
       PERMISSIONS.MOVEMENTS_VIEW,
       PERMISSIONS.MOVEMENTS_DISPATCH,
       PERMISSIONS.MOVEMENTS_CYCLE_COUNT,
+      PERMISSIONS.NOTIFICATIONS_VIEW,
     ],
   },
   {
@@ -230,7 +267,17 @@ export function getDynamicRoles() {
     if (!Array.isArray(parsed) || parsed.length === 0) {
       return INITIAL_DYNAMIC_ROLES.map(hydrateRoleRecord)
     }
-    return parsed.map(hydrateRoleRecord)
+    const migrated = parsed.map((role) => {
+      const h = hydrateRoleRecord(role)
+      const cleanedKeys = h.permissionKeys.filter((k) => !RETIRED_PERMISSION_KEYS.has(k))
+      if (h.id === 'role_admin') {
+        return { ...h, permissionKeys: Array.from(new Set([...cleanedKeys, ...ALL_PERMISSION_KEYS])) }
+      }
+      return cleanedKeys.length !== h.permissionKeys.length
+        ? { ...h, permissionKeys: cleanedKeys }
+        : h
+    })
+    return migrated
   } catch {
     return INITIAL_DYNAMIC_ROLES.map(hydrateRoleRecord)
   }
@@ -239,6 +286,13 @@ export function getDynamicRoles() {
 export function writeDynamicRoles(roles) {
   const normalized = (roles || []).map(hydrateRoleRecord)
   localStorage.setItem(ROLES_STORAGE_KEY, JSON.stringify(normalized))
+  if (
+    typeof window !== 'undefined' &&
+    typeof window.dispatchEvent === 'function' &&
+    typeof Event === 'function'
+  ) {
+    window.dispatchEvent(new Event('stockflow:roles-updated'))
+  }
   return normalized
 }
 

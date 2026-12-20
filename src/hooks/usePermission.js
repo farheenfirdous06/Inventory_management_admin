@@ -16,7 +16,9 @@ export function usePermission() {
     return {
       permissions,
       assignedRole: user?.assignedRole || null,
-      can: (permissionKey) => hasPermission(user, permissionKey),
+      can: (permissionOrModule, maybeAction = null) =>
+        hasPermission(user, permissionOrModule, maybeAction),
+      canModule: (moduleKey, action) => hasPermission(user, moduleKey, action),
       canAny: (keys) => hasAnyPermission(user, keys),
       canAll: (keys) => hasAllPermissions(user, keys),
       matches: (required, mode = 'all') => checkPermissions(user, required, mode),
