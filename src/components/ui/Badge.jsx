@@ -19,7 +19,7 @@ const DOT_COLORS = {
 export function Badge({ children, tone = 'neutral', dot = false, className = '' }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${TONE_STYLES[tone] || TONE_STYLES.neutral} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-lg border px-2 py-0.5 text-[11px] font-medium whitespace-nowrap ${TONE_STYLES[tone] || TONE_STYLES.neutral} ${className}`}
     >
       {dot && (
         <span

@@ -16,6 +16,12 @@
 }
 
 @layer base {
+  @media (min-width: 1024px) {
+    html {
+      font-size: 14.5px;
+    }
+  }
+
   html,
   body,
   #root {
@@ -48,7 +54,7 @@
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
   }
 }
 
@@ -79,7 +85,7 @@
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
   }
 }
 

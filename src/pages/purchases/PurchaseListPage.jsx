@@ -315,7 +315,7 @@ export function PurchaseListPage() {
   ]
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Purchase Orders"
         description="Create orders, record goods receipts, and track supplier payments."

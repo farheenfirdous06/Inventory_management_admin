@@ -213,7 +213,7 @@ export function ProductListPage() {
   ]
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Products & SKUs"
         description="Manage product catalog, pricing, and stock levels."

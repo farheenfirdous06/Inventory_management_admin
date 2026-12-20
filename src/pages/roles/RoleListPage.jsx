@@ -166,7 +166,7 @@ export function RoleListPage() {
   const hasFilters = Boolean(searchQuery) || typeFilter !== 'All' || statusFilter !== 'All'
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Role Management"
         description="Manage workspace roles and user assignments."

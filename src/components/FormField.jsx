@@ -26,7 +26,7 @@ export function FormField({
           {label && (
             <label
               htmlFor={id}
-              className="block text-[13px] font-medium tracking-[-0.005em] text-slate-700"
+              className="block text-xs font-medium tracking-[-0.005em] text-slate-700"
             >
               {label}
               {required && <span className="ml-0.5 text-rose-500">*</span>}
@@ -55,7 +55,7 @@ export function FormField({
           aria-invalid={Boolean(error)}
           aria-describedby={feedbackId}
           required={required}
-          className={`h-11 w-full rounded-[10px] border text-sm text-slate-900 placeholder:text-slate-400 transition-all duration-150 focus:outline-none focus:ring-4 ${
+          className={`h-9.5 w-full rounded-[10px] border text-[13px] text-slate-900 placeholder:text-slate-400 transition-all duration-150 focus:outline-none focus:ring-4 ${
             Icon ? 'pl-10' : 'pl-3.5'
           } ${isPassword ? 'pr-11' : valid && !error ? 'pr-10' : 'pr-3.5'} ${
             error

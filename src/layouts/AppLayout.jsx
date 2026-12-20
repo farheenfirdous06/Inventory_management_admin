@@ -55,6 +55,7 @@ export function AppLayout({ children }) {
         const isMovementsRoute = activeItem.to.includes('/movements')
         const isUsersRoute = activeItem.to.includes('/users')
         const isRolesRoute = activeItem.to.includes('/roles')
+        const isPermissionsRoute = activeItem.to.includes('/permissions')
         const entityName = isCategoriesRoute
           ? 'Category'
           : isSuppliersRoute
@@ -69,7 +70,9 @@ export function AppLayout({ children }) {
                     ? 'User'
                     : isRolesRoute
                       ? 'Role'
-                      : 'Product'
+                      : isPermissionsRoute
+                        ? 'Permission'
+                        : 'Product'
         const subTrail =
           isOrdersRoute && location.pathname.endsWith('/reports')
             ? 'Purchase Reports'
@@ -103,11 +106,17 @@ export function AppLayout({ children }) {
                                         ? 'Inventory Reports'
                                         : isMovementsRoute && location.pathname.endsWith('/settings')
                                           ? 'Inventory Settings'
-                                          : location.pathname.endsWith('/new')
-                                            ? `Add ${entityName}`
-                                            : location.pathname.endsWith('/edit')
-                                              ? `Edit ${entityName}`
-                                              : `${entityName} Details`
+                                          : isPermissionsRoute && location.pathname.endsWith('/matrix')
+                                            ? 'Role Matrix'
+                                            : isPermissionsRoute && location.pathname.endsWith('/templates')
+                                              ? 'Templates & Compare'
+                                              : isPermissionsRoute && location.pathname.endsWith('/history')
+                                                ? 'Permission History'
+                                                : location.pathname.endsWith('/new')
+                                                  ? `Add ${entityName}`
+                                                  : location.pathname.endsWith('/edit')
+                                                    ? `Edit ${entityName}`
+                                                    : `${entityName} Details`
         return [
           { label: roleLabel, to: homePath },
           { label: activeItem.label, to: activeItem.to },
@@ -164,7 +173,7 @@ export function AppLayout({ children }) {
         />
 
         <main className="flex-1">
-          <div className="animate-sf-page mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">
+          <div className="animate-sf-page mx-auto w-full max-w-[1600px] px-4 py-4 sm:px-5 lg:px-6">
             {children || <Outlet />}
           </div>
         </main>

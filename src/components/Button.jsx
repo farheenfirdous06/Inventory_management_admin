@@ -16,9 +16,10 @@ const VARIANT_CLASSES = {
 }
 
 const SIZE_CLASSES = {
+  xs: 'h-7 px-2.5 text-xs rounded-lg gap-1.5',
   sm: 'h-8 px-3 text-xs rounded-lg',
-  md: 'h-10 px-4 text-[13px] rounded-[10px]',
-  lg: 'h-11 px-5 text-sm rounded-[10px]',
+  md: 'h-9 px-3.5 text-[13px] rounded-[10px]',
+  lg: 'h-10 px-4.5 text-sm rounded-[10px]',
 }
 
 export function Button({

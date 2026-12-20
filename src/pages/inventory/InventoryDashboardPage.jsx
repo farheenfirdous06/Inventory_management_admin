@@ -210,7 +210,7 @@ export function InventoryDashboardPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Inventory & Stock"
         description="Stock balances and movement across warehouses."

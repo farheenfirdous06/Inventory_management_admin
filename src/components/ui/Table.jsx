@@ -1,7 +1,7 @@
 export function Table({ children, className = '' }) {
   return (
     <div className={`w-full overflow-x-auto ${className}`}>
-      <table className="w-full border-collapse text-left text-sm">{children}</table>
+      <table className="w-full border-collapse text-left text-[13px]">{children}</table>
     </div>
   )
 }
@@ -9,7 +9,7 @@ export function Table({ children, className = '' }) {
 export function TableHead({ children }) {
   return (
     <thead>
-      <tr className="border-b border-slate-200/80 text-xs font-semibold uppercase tracking-wider text-slate-500">
+      <tr className="border-b border-slate-200/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
         {children}
       </tr>
     </thead>
@@ -29,9 +29,9 @@ export function TableRow({ children, className = '' }) {
 }
 
 export function TableHeaderCell({ children, className = '' }) {
-  return <th className={`py-3 px-3 font-medium ${className}`}>{children}</th>
+  return <th className={`py-2.5 px-3 font-medium ${className}`}>{children}</th>
 }
 
 export function TableCell({ children, className = '' }) {
-  return <td className={`py-3.5 px-3 text-slate-700 ${className}`}>{children}</td>
+  return <td className={`py-2.5 px-3 text-slate-700 ${className}`}>{children}</td>
 }

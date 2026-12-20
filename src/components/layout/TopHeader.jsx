@@ -13,8 +13,8 @@ export function TopHeader({
   onLogout,
 }) {
   return (
-    <header className="sticky top-0 z-20 h-16 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
-      <div className="flex h-full items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-20 h-14 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
+      <div className="flex h-full items-center justify-between gap-3 px-4 sm:px-5 lg:px-6">
         <div className="flex min-w-0 items-center gap-3">
           <button
             type="button"
@@ -33,7 +33,7 @@ export function TopHeader({
             type="button"
             onClick={onOpenSearch}
             aria-label="Search workspace"
-            className="inline-flex h-9 items-center gap-2.5 rounded-[10px] border border-slate-200 bg-slate-50/70 px-3 text-xs text-slate-500 transition-all hover:border-slate-300 hover:bg-white hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 cursor-pointer"
+            className="inline-flex h-8 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50/70 px-2.5 text-xs text-slate-500 transition-all hover:border-slate-300 hover:bg-white hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 cursor-pointer"
           >
             <Search className="h-3.5 w-3.5 text-slate-400" />
             <span className="hidden md:inline">Search workspace...</span>

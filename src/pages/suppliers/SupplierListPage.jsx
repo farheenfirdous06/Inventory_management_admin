@@ -257,7 +257,7 @@ export function SupplierListPage() {
   ]
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Suppliers"
         description="Manage supplier contacts, tax details, and payment terms."

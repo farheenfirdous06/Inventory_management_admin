@@ -15,7 +15,7 @@ export function Select({
   return (
     <div className={`space-y-1.5 ${className}`}>
       {label && (
-        <label htmlFor={id} className="block text-[13px] font-medium text-slate-700">
+        <label htmlFor={id} className="block text-xs font-medium text-slate-700">
           {label}
           {required && <span className="ml-0.5 text-rose-500">*</span>}
         </label>
@@ -29,7 +29,7 @@ export function Select({
           id={id}
           aria-invalid={Boolean(error)}
           required={required}
-          className={`w-full appearance-none rounded-xl border bg-white py-2.5 pr-9 text-sm text-slate-900 shadow-2xs transition-all duration-150 focus:outline-none focus:ring-3 ${
+          className={`w-full appearance-none rounded-xl border bg-white py-2 pr-8 text-[13px] text-slate-900 shadow-2xs transition-all duration-150 focus:outline-none focus:ring-3 ${
             Icon ? 'pl-10' : 'pl-3.5'
           } ${
             error

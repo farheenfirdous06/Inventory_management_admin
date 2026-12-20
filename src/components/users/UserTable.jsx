@@ -72,11 +72,11 @@ export function UserTable({
                 />
               </TableCell>
               {show('userId') && (
-                <TableCell className="font-mono text-xs font-semibold text-slate-900">
+                <TableCell className="whitespace-nowrap font-mono text-xs font-semibold text-slate-900">
                   {u.id}
                 </TableCell>
               )}
-              <TableCell>
+              <TableCell className="max-w-[190px]">
                 <div className="flex items-center gap-2.5">
                   <UserAvatar name={u.fullName} src={u.profileImage} size="sm" />
                   <div className="min-w-0">
@@ -98,7 +98,9 @@ export function UserTable({
                 </div>
               </TableCell>
               {show('email') && (
-                <TableCell className="text-xs text-slate-700">{u.email}</TableCell>
+                <TableCell className="max-w-[170px] truncate text-xs text-slate-700" title={u.email}>
+                  {u.email}
+                </TableCell>
               )}
               {show('phone') && (
                 <TableCell className="whitespace-nowrap text-xs text-slate-600">
@@ -117,7 +119,9 @@ export function UserTable({
                 </TableCell>
               )}
               {show('department') && (
-                <TableCell className="text-xs text-slate-700">{u.department}</TableCell>
+                <TableCell className="max-w-[140px] truncate text-xs text-slate-700" title={u.department}>
+                  {u.department}
+                </TableCell>
               )}
               {show('status') && (
                 <TableCell>

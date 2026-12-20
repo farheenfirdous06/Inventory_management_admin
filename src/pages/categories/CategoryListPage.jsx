@@ -252,7 +252,7 @@ export function CategoryListPage() {
   ]
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Categories"
         description="Organize product categories and subcategories."
