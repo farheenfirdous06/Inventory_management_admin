@@ -148,12 +148,14 @@ export function UserTable({
                     </Button>
                   </Link>
 
-                  <PermissionGate requiredPermissions={[PERMISSIONS.USERS_MANAGE]}>
+                  <PermissionGate anyOf={[PERMISSIONS.USERS_EDIT, PERMISSIONS.USERS_MANAGE]}>
                     <Link to={`${basePath}/users/${u.id}/edit`}>
                       <Button size="xs" variant="ghost" title="Edit User">
                         <Edit3 className="h-3.5 w-3.5" />
                       </Button>
                     </Link>
+                  </PermissionGate>
+                  <PermissionGate requiredPermissions={[PERMISSIONS.USERS_MANAGE]}>
                     <Button
                       size="xs"
                       variant="ghost"
@@ -162,7 +164,9 @@ export function UserTable({
                     >
                       <ShieldCheck className="h-3.5 w-3.5 text-teal-600" />
                     </Button>
-                    {!isSelf && (
+                  </PermissionGate>
+                  {!isSelf && (
+                    <PermissionGate anyOf={[PERMISSIONS.USERS_DELETE, PERMISSIONS.USERS_MANAGE]}>
                       <Button
                         size="xs"
                         variant="ghost"
@@ -171,8 +175,8 @@ export function UserTable({
                       >
                         <Trash2 className="h-3.5 w-3.5 text-rose-500" />
                       </Button>
-                    )}
-                  </PermissionGate>
+                    </PermissionGate>
+                  )}
                 </div>
               </TableCell>
             </TableRow>

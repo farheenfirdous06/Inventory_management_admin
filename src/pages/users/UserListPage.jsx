@@ -323,11 +323,13 @@ export function UserListPage() {
         description="Manage team accounts, departments, and status."
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <Button variant="outline" size="sm" onClick={handleBulkExport}>
-              <Download className="h-3.5 w-3.5" />
-              Export CSV
-            </Button>
-            <PermissionGate requiredPermissions={[PERMISSIONS.USERS_MANAGE]}>
+            <PermissionGate anyOf={[PERMISSIONS.USERS_EXPORT, PERMISSIONS.REPORTS_EXPORT]}>
+              <Button variant="outline" size="sm" onClick={handleBulkExport}>
+                <Download className="h-3.5 w-3.5" />
+                Export CSV
+              </Button>
+            </PermissionGate>
+            <PermissionGate anyOf={[PERMISSIONS.USERS_CREATE, PERMISSIONS.USERS_MANAGE]}>
               <Button size="sm" onClick={() => navigate(`${basePath}/users/new`)}>
                 <UserPlus className="h-3.5 w-3.5" />
                 Add New User
@@ -483,11 +485,13 @@ export function UserListPage() {
                 Bulk Deactivate
               </Button>
             </PermissionGate>
-            <Button size="xs" variant="outline" onClick={handleBulkExport}>
-              <Download className="h-3.5 w-3.5" />
-              Bulk Export
-            </Button>
-            <PermissionGate requiredPermissions={[PERMISSIONS.USERS_MANAGE]}>
+            <PermissionGate anyOf={[PERMISSIONS.USERS_EXPORT, PERMISSIONS.REPORTS_EXPORT]}>
+              <Button size="xs" variant="outline" onClick={handleBulkExport}>
+                <Download className="h-3.5 w-3.5" />
+                Bulk Export
+              </Button>
+            </PermissionGate>
+            <PermissionGate anyOf={[PERMISSIONS.USERS_DELETE, PERMISSIONS.USERS_MANAGE]}>
               <Button
                 size="xs"
                 variant="danger"

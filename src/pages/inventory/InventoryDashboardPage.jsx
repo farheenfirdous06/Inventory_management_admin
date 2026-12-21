@@ -216,10 +216,12 @@ export function InventoryDashboardPage() {
         description="Stock balances and movement across warehouses."
         actions={
           <>
-            <Button variant="outline" size="sm" onClick={handleExportStock}>
-              <Download className="h-3.5 w-3.5" />
-              Export Stock
-            </Button>
+            <PermissionGate anyOf={[PERMISSIONS.MOVEMENTS_EXPORT, PERMISSIONS.REPORTS_EXPORT]}>
+              <Button variant="outline" size="sm" onClick={handleExportStock}>
+                <Download className="h-3.5 w-3.5" />
+                Export Stock
+              </Button>
+            </PermissionGate>
             <PermissionGate requires={PERMISSIONS.INVENTORY_ADJUST}>
               <Button
                 variant="outline"
@@ -410,7 +412,7 @@ export function InventoryDashboardPage() {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-            <div className="relative flex-1 min-w-[220px]">
+            <div className="relative flex-1 min-w-0 w-full sm:min-w-[200px]">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 type="search"
@@ -420,7 +422,7 @@ export function InventoryDashboardPage() {
                   setCurrentPage(1)
                 }}
                 placeholder="Search by product name, SKU, or barcode..."
-                className="h-10 w-full rounded-[10px] border border-slate-200/90 bg-slate-50/70 pl-9 pr-3 text-sm"
+                className="h-9 w-full rounded-[10px] border border-slate-200/90 bg-slate-50/70 pl-9 pr-3 text-[13px]"
               />
             </div>
 
@@ -432,7 +434,7 @@ export function InventoryDashboardPage() {
                   setCurrentPage(1)
                 }}
                 aria-label="Filter by category"
-                className="h-10 rounded-[10px] border border-slate-200 bg-white px-3 text-xs font-medium"
+                className="h-9 rounded-[10px] border border-slate-200 bg-white px-3 text-xs font-medium"
               >
                 <option value="All">All Categories</option>
                 {categories.map((c) => (
@@ -449,7 +451,7 @@ export function InventoryDashboardPage() {
                   setCurrentPage(1)
                 }}
                 aria-label="Filter by warehouse"
-                className="h-10 rounded-[10px] border border-slate-200 bg-white px-3 text-xs font-medium"
+                className="h-9 rounded-[10px] border border-slate-200 bg-white px-3 text-xs font-medium"
               >
                 <option value="All">All Warehouses</option>
                 {warehouses.map((w) => (
@@ -466,7 +468,7 @@ export function InventoryDashboardPage() {
                   setCurrentPage(1)
                 }}
                 aria-label="Filter by stock status"
-                className="h-10 rounded-[10px] border border-slate-200 bg-white px-3 text-xs font-medium"
+                className="h-9 rounded-[10px] border border-slate-200 bg-white px-3 text-xs font-medium"
               >
                 <option value="All">All Stock Statuses</option>
                 <option value="In Stock">In Stock</option>
@@ -479,7 +481,7 @@ export function InventoryDashboardPage() {
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
                 aria-label="Sort stock"
-                className="h-10 rounded-[10px] border border-slate-200 bg-white px-3 text-xs font-medium"
+                className="h-9 rounded-[10px] border border-slate-200 bg-white px-3 text-xs font-medium"
               >
                 {SORT_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>

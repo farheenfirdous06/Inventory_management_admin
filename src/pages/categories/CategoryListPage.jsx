@@ -258,17 +258,19 @@ export function CategoryListPage() {
         description="Organize product categories and subcategories."
         actions={
           <>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                exportCategoriesToCsv(filteredCategories)
-                setNotice(`Exported ${filteredCategories.length} categories to CSV.`)
-              }}
-            >
-              <Download className="h-3.5 w-3.5" />
-              Export Categories
-            </Button>
+            <PermissionGate anyOf={[PERMISSIONS.CATEGORIES_EXPORT, PERMISSIONS.REPORTS_EXPORT]}>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  exportCategoriesToCsv(filteredCategories)
+                  setNotice(`Exported ${filteredCategories.length} categories to CSV.`)
+                }}
+              >
+                <Download className="h-3.5 w-3.5" />
+                Export Categories
+              </Button>
+            </PermissionGate>
 
             <PermissionGate requires={PERMISSIONS.CATEGORIES_CREATE}>
               <Button
@@ -348,7 +350,7 @@ export function CategoryListPage() {
                 }}
                 placeholder="Search by category name or code..."
                 aria-label="Search categories"
-                className="h-10 w-full rounded-[10px] border border-slate-200 bg-slate-50/70 pl-9.5 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none focus:ring-3 focus:ring-slate-900/10"
+                className="h-9 w-full rounded-[10px] border border-slate-200 bg-slate-50/70 pl-9.5 pr-3 text-[13px] text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none focus:ring-3 focus:ring-slate-900/10"
               />
             </div>
 

@@ -94,12 +94,14 @@ export function RoleTable({
                   </Button>
                 </Link>
 
-                <PermissionGate requiredPermissions={[PERMISSIONS.ROLES_MANAGE]}>
+                <PermissionGate anyOf={[PERMISSIONS.ROLES_EDIT, PERMISSIONS.ROLES_MANAGE]}>
                   <Link to={`${basePath}/roles/${role.id}/edit`}>
                     <Button size="xs" variant="ghost" title="Edit Role">
                       <Edit3 className="h-3.5 w-3.5" />
                     </Button>
                   </Link>
+                </PermissionGate>
+                <PermissionGate anyOf={[PERMISSIONS.ROLES_CREATE, PERMISSIONS.ROLES_MANAGE]}>
                   <Button
                     size="xs"
                     variant="ghost"
@@ -108,7 +110,9 @@ export function RoleTable({
                   >
                     <Copy className="h-3.5 w-3.5 text-indigo-600" />
                   </Button>
-                  {!role.isProtectedSystem && (
+                </PermissionGate>
+                {!role.isProtectedSystem && (
+                  <PermissionGate requiredPermissions={[PERMISSIONS.ROLES_MANAGE]}>
                     <Button
                       size="xs"
                       variant="ghost"
@@ -121,8 +125,10 @@ export function RoleTable({
                         }`}
                       />
                     </Button>
-                  )}
-                  {!role.isSystem && (
+                  </PermissionGate>
+                )}
+                {!role.isSystem && (
+                  <PermissionGate anyOf={[PERMISSIONS.ROLES_DELETE, PERMISSIONS.ROLES_MANAGE]}>
                     <Button
                       size="xs"
                       variant="ghost"
@@ -131,8 +137,8 @@ export function RoleTable({
                     >
                       <Trash2 className="h-3.5 w-3.5 text-rose-500" />
                     </Button>
-                  )}
-                </PermissionGate>
+                  </PermissionGate>
+                )}
               </div>
             </TableCell>
           </TableRow>

@@ -219,17 +219,19 @@ export function ProductListPage() {
         description="Manage product catalog, pricing, and stock levels."
         actions={
           <>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                exportProductsToCsv(filteredProducts)
-                setNotice(`Exported ${filteredProducts.length} products to CSV.`)
-              }}
-            >
-              <Download className="h-3.5 w-3.5" />
-              Export Products
-            </Button>
+            <PermissionGate anyOf={[PERMISSIONS.INVENTORY_EXPORT, PERMISSIONS.REPORTS_EXPORT]}>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  exportProductsToCsv(filteredProducts)
+                  setNotice(`Exported ${filteredProducts.length} products to CSV.`)
+                }}
+              >
+                <Download className="h-3.5 w-3.5" />
+                Export Products
+              </Button>
+            </PermissionGate>
 
             <PermissionGate requires={PERMISSIONS.INVENTORY_CREATE}>
               <Button
@@ -300,7 +302,7 @@ export function ProductListPage() {
                 }}
                 placeholder="Search by product name, SKU, or barcode..."
                 aria-label="Search products by name, SKU, or barcode"
-                className="h-10 w-full rounded-[10px] border border-slate-200 bg-slate-50/70 pl-9.5 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none focus:ring-3 focus:ring-slate-900/10"
+                className="h-9 w-full rounded-[10px] border border-slate-200 bg-slate-50/70 pl-9.5 pr-3 text-[13px] text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none focus:ring-3 focus:ring-slate-900/10"
               />
             </div>
 

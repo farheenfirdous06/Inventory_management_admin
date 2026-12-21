@@ -67,15 +67,15 @@ export function SalesReturnsPage() {
         <AlertBanner tone="success" message={notice} onDismiss={() => setNotice('')} />
       )}
 
-      <PermissionGate requires={[PERMISSIONS.ORDERS_CREATE, PERMISSIONS.MOVEMENTS_DISPATCH]} mode="any">
+      <PermissionGate anyOf={[PERMISSIONS.MOVEMENTS_DISPATCH, PERMISSIONS.SALES_EDIT]}>
         <Card>
           <CardContent className="p-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-1 flex-wrap items-center gap-3 min-w-[240px]">
+            <div className="flex flex-1 flex-wrap items-center gap-3 min-w-0 w-full sm:min-w-[220px]">
               <select
                 value={selectedOrderId}
                 onChange={(e) => setSelectedOrderId(e.target.value)}
                 aria-label="Select delivered sales order for return"
-                className="h-10 flex-1 min-w-[240px] rounded-[10px] border border-slate-200 bg-white px-3 text-xs font-medium"
+                className="h-9 flex-1 min-w-0 w-full sm:min-w-[220px] rounded-[10px] border border-slate-200 bg-white px-3 text-xs font-medium"
               >
                 <option value="">
                   {eligibleOrders.length === 0

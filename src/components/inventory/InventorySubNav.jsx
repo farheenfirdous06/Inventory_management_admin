@@ -15,6 +15,8 @@ import { usePermission } from '@/hooks/usePermission'
 
 export function InventorySubNav({ basePath = '/admin' }) {
   const canViewWarehouses = usePermission(PERMISSIONS.WAREHOUSES_VIEW)
+  const canViewReports = usePermission(PERMISSIONS.REPORTS_VIEW)
+  const canViewSettings = usePermission(PERMISSIONS.SETTINGS_VIEW)
 
   const items = [
     { label: 'Dashboard & Stock', to: `${basePath}/movements`, end: true, icon: Boxes },
@@ -26,8 +28,12 @@ export function InventorySubNav({ basePath = '/admin' }) {
     { label: 'Movement History', to: `${basePath}/movements/ledger`, icon: History },
     { label: 'Stock Alerts', to: `${basePath}/movements/alerts`, icon: AlertTriangle },
     { label: 'Valuation', to: `${basePath}/movements/valuation`, icon: IndianRupee },
-    { label: 'Reports', to: `${basePath}/movements/reports`, icon: BarChart3 },
-    { label: 'Settings', to: `${basePath}/movements/settings`, icon: Settings },
+    ...(canViewReports
+      ? [{ label: 'Reports', to: `${basePath}/movements/reports`, icon: BarChart3 }]
+      : []),
+    ...(canViewSettings
+      ? [{ label: 'Settings', to: `${basePath}/movements/settings`, icon: Settings }]
+      : []),
   ]
 
   return (

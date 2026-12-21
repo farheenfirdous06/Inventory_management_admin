@@ -181,7 +181,7 @@ export function SalesDetailPage() {
                   </Button>
                 </Link>
               ) : (
-                <PermissionGate requires={[PERMISSIONS.ORDERS_CREATE, PERMISSIONS.MOVEMENTS_DISPATCH]} mode="any">
+                <PermissionGate anyOf={[PERMISSIONS.SALES_CREATE, PERMISSIONS.FINANCE_CREATE, PERMISSIONS.MOVEMENTS_DISPATCH]}>
                   <Button variant="outline" size="sm" onClick={handleGenerateInvoice}>
                     <FileText className="h-3.5 w-3.5" />
                     Generate Invoice
@@ -197,27 +197,33 @@ export function SalesDetailPage() {
               </Button>
             )}
 
-            <PermissionGate requires={[PERMISSIONS.ORDERS_CREATE, PERMISSIONS.MOVEMENTS_DISPATCH]} mode="any">
-              {canEdit && (
+            {canEdit && (
+              <PermissionGate requires={PERMISSIONS.SALES_EDIT}>
                 <Link to={`${basePath}/sales/${order.id}/edit`}>
                   <Button variant="outline" size="sm">
                     <Edit3 className="h-3.5 w-3.5" />
                     Edit
                   </Button>
                 </Link>
-              )}
-              {canSubmitDraft && (
+              </PermissionGate>
+            )}
+            {canSubmitDraft && (
+              <PermissionGate anyOf={[PERMISSIONS.SALES_CREATE, PERMISSIONS.SALES_EDIT]}>
                 <Button size="sm" onClick={() => handleTransition('Pending Confirmation')}>
                   <Send className="h-3.5 w-3.5" />
                   Submit Order
                 </Button>
-              )}
-              {canConfirm && (
+              </PermissionGate>
+            )}
+            {canConfirm && (
+              <PermissionGate requires={PERMISSIONS.SALES_APPROVE}>
                 <Button size="sm" onClick={() => handleTransition('Confirmed')}>
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   Confirm Order
                 </Button>
-              )}
+              </PermissionGate>
+            )}
+            <PermissionGate requires={PERMISSIONS.MOVEMENTS_DISPATCH}>
               {canStartProcessing && (
                 <Button size="sm" onClick={() => handleTransition('Processing')}>
                   <Box className="h-3.5 w-3.5" />
@@ -242,25 +248,29 @@ export function SalesDetailPage() {
                   Mark Delivered
                 </Button>
               )}
-              {canPay && (
-                <Button variant="outline" size="sm" onClick={() => setPaymentOpen(true)}>
-                  <CreditCard className="h-3.5 w-3.5" />
-                  Record Payment
-                </Button>
-              )}
               {canReturn && (
                 <Button variant="secondary" size="sm" onClick={() => setReturnOpen(true)}>
                   <RotateCcw className="h-3.5 w-3.5" />
                   Process Return
                 </Button>
               )}
-              {canCancel && (
+            </PermissionGate>
+            {canPay && (
+              <PermissionGate anyOf={[PERMISSIONS.FINANCE_CREATE, PERMISSIONS.SALES_EDIT, PERMISSIONS.MOVEMENTS_DISPATCH]}>
+                <Button variant="outline" size="sm" onClick={() => setPaymentOpen(true)}>
+                  <CreditCard className="h-3.5 w-3.5" />
+                  Record Payment
+                </Button>
+              </PermissionGate>
+            )}
+            {canCancel && (
+              <PermissionGate anyOf={[PERMISSIONS.SALES_DELETE, PERMISSIONS.SALES_APPROVE]}>
                 <Button variant="danger" size="sm" onClick={() => setCancelOpen(true)}>
                   <Ban className="h-3.5 w-3.5" />
                   Cancel Order
                 </Button>
-              )}
-            </PermissionGate>
+              </PermissionGate>
+            )}
           </>
         }
       />

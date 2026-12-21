@@ -22,9 +22,30 @@ export function ProtectedRoute({
     return <Navigate to="/pending-approval" replace />
   }
 
+  if (
+    requireAssignedRole &&
+    (user.accountStatus === 'inactive' ||
+      user.accountStatus === 'suspended' ||
+      user.assignedRole?.status !== 'Active')
+  ) {
+    return (
+      <Navigate
+        to="/unauthorized"
+        state={{ from: location, reason: 'inactive-role-or-account' }}
+        replace
+      />
+    )
+  }
+
   if (requiredPermissions.length > 0) {
     if (!checkPermissions(user, requiredPermissions, permissionMode)) {
-      return <Navigate to="/unauthorized" replace />
+      return (
+        <Navigate
+          to="/unauthorized"
+          state={{ from: location, requiredPermissions }}
+          replace
+        />
+      )
     }
   }
 

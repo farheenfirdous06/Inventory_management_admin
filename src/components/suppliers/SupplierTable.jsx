@@ -128,7 +128,7 @@ export function SupplierTable({
                   <Eye className="h-3.5 w-3.5" />
                 </Link>
 
-                <PermissionGate requires={PERMISSIONS.SUPPLIERS_MANAGE}>
+                <PermissionGate anyOf={[PERMISSIONS.SUPPLIERS_EDIT, PERMISSIONS.SUPPLIERS_MANAGE]}>
                   <Link
                     to={`${basePath}/suppliers/${sup.id}/edit`}
                     title="Edit supplier"
@@ -161,7 +161,9 @@ export function SupplierTable({
                   >
                     <Power className="h-3.5 w-3.5" />
                   </button>
+                </PermissionGate>
 
+                <PermissionGate anyOf={[PERMISSIONS.SUPPLIERS_DELETE, PERMISSIONS.SUPPLIERS_MANAGE]}>
                   <button
                     type="button"
                     onClick={() => onDeleteRequest?.(sup)}

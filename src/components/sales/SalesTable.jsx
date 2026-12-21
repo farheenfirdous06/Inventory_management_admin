@@ -7,6 +7,7 @@ import {
   FileText,
   Truck,
 } from 'lucide-react'
+import { PermissionGate } from '@/components/PermissionGate'
 import {
   Badge,
   Table,
@@ -16,6 +17,7 @@ import {
   TableHeaderCell,
   TableRow,
 } from '@/components/ui'
+import { PERMISSIONS } from '@/config/permissions'
 import { formatCurrencyINR } from '@/data/mockDashboardData'
 import { getPaymentStatusTone } from '@/utils/purchaseValidation'
 import { getSoStatusTone } from '@/utils/salesValidation'
@@ -32,7 +34,6 @@ function formatShortDate(iso) {
 export function SalesTable({
   orders = [],
   basePath = '/admin',
-  canManage = false,
   onQuickConfirm,
   onQuickPayment,
   onQuickGenerateInvoice,
@@ -55,16 +56,10 @@ export function SalesTable({
       </TableHead>
       <TableBody>
         {orders.map((order) => {
-          const canEdit = canManage && ['Draft', 'Pending Confirmation'].includes(order.status)
-          const canConfirm = canManage && order.status === 'Pending Confirmation'
-          const canPay =
-            canManage &&
-            order.status !== 'Cancelled' &&
-            (order.remainingBalance || 0) > 0
-          const canInvoice =
-            canManage &&
-            order.status !== 'Cancelled' &&
-            !order.invoiceId
+          const canEdit = ['Draft', 'Pending Confirmation'].includes(order.status)
+          const canConfirm = order.status === 'Pending Confirmation'
+          const canPay = order.status !== 'Cancelled' && (order.remainingBalance || 0) > 0
+          const canInvoice = order.status !== 'Cancelled' && !order.invoiceId
 
           return (
             <TableRow key={order.id}>
@@ -149,26 +144,30 @@ export function SalesTable({
                   </Link>
 
                   {canEdit && (
-                    <Link
-                      to={`${basePath}/sales/${order.id}/edit`}
-                      title="Edit order"
-                      aria-label={`Edit ${order.orderNumber}`}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
-                    >
-                      <Edit3 className="h-3.5 w-3.5" />
-                    </Link>
+                    <PermissionGate requires={PERMISSIONS.SALES_EDIT}>
+                      <Link
+                        to={`${basePath}/sales/${order.id}/edit`}
+                        title="Edit order"
+                        aria-label={`Edit ${order.orderNumber}`}
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+                      >
+                        <Edit3 className="h-3.5 w-3.5" />
+                      </Link>
+                    </PermissionGate>
                   )}
 
                   {canConfirm && (
-                    <button
-                      type="button"
-                      onClick={() => onQuickConfirm?.(order)}
-                      title="Confirm order & reserve stock"
-                      aria-label={`Confirm ${order.orderNumber}`}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-emerald-600 hover:border-emerald-300 hover:bg-emerald-50 cursor-pointer"
-                    >
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                    </button>
+                    <PermissionGate requires={PERMISSIONS.SALES_APPROVE}>
+                      <button
+                        type="button"
+                        onClick={() => onQuickConfirm?.(order)}
+                        title="Confirm order & reserve stock"
+                        aria-label={`Confirm ${order.orderNumber}`}
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-emerald-600 hover:border-emerald-300 hover:bg-emerald-50 cursor-pointer"
+                      >
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                      </button>
+                    </PermissionGate>
                   )}
 
                   {order.invoiceId ? (
@@ -182,28 +181,32 @@ export function SalesTable({
                     </Link>
                   ) : (
                     canInvoice && (
-                      <button
-                        type="button"
-                        onClick={() => onQuickGenerateInvoice?.(order)}
-                        title="Generate GST invoice"
-                        aria-label={`Generate invoice for ${order.orderNumber}`}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:border-teal-300 hover:bg-teal-50 hover:text-teal-700 cursor-pointer"
-                      >
-                        <Truck className="h-3.5 w-3.5" />
-                      </button>
+                      <PermissionGate anyOf={[PERMISSIONS.SALES_CREATE, PERMISSIONS.FINANCE_CREATE, PERMISSIONS.MOVEMENTS_DISPATCH]}>
+                        <button
+                          type="button"
+                          onClick={() => onQuickGenerateInvoice?.(order)}
+                          title="Generate GST invoice"
+                          aria-label={`Generate invoice for ${order.orderNumber}`}
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:border-teal-300 hover:bg-teal-50 hover:text-teal-700 cursor-pointer"
+                        >
+                          <Truck className="h-3.5 w-3.5" />
+                        </button>
+                      </PermissionGate>
                     )
                   )}
 
                   {canPay && (
-                    <button
-                      type="button"
-                      onClick={() => onQuickPayment?.(order)}
-                      title="Record payment"
-                      aria-label={`Record payment for ${order.orderNumber}`}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:border-amber-300 hover:bg-amber-50 hover:text-amber-700 cursor-pointer"
-                    >
-                      <CreditCard className="h-3.5 w-3.5" />
-                    </button>
+                    <PermissionGate anyOf={[PERMISSIONS.FINANCE_CREATE, PERMISSIONS.SALES_EDIT, PERMISSIONS.MOVEMENTS_DISPATCH]}>
+                      <button
+                        type="button"
+                        onClick={() => onQuickPayment?.(order)}
+                        title="Record payment"
+                        aria-label={`Record payment for ${order.orderNumber}`}
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:border-amber-300 hover:bg-amber-50 hover:text-amber-700 cursor-pointer"
+                      >
+                        <CreditCard className="h-3.5 w-3.5" />
+                      </button>
+                    </PermissionGate>
                   )}
                 </div>
               </TableCell>

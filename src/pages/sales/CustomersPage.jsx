@@ -80,7 +80,7 @@ export function CustomersPage() {
         title="Customers"
         description="Manage buyers, contacts, and balances."
         actions={
-          <PermissionGate requires={[PERMISSIONS.ORDERS_CREATE, PERMISSIONS.MOVEMENTS_DISPATCH]} mode="any">
+          <PermissionGate requires={PERMISSIONS.CUSTOMERS_CREATE}>
             <Button
               size="sm"
               onClick={() => {
@@ -106,21 +106,21 @@ export function CustomersPage() {
 
       <Card>
         <CardContent className="p-4 flex flex-wrap items-center gap-3">
-          <div className="relative flex-1 min-w-[220px]">
+          <div className="relative flex-1 min-w-0 w-full sm:min-w-[200px]">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search customers by name, code, email, or phone..."
-              className="h-10 w-full rounded-[10px] border border-slate-200/90 bg-slate-50/70 pl-9 pr-3 text-sm"
+              className="h-9 w-full rounded-[10px] border border-slate-200/90 bg-slate-50/70 pl-9 pr-3 text-[13px]"
             />
           </div>
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
             aria-label="Filter by customer type"
-            className="h-10 rounded-[10px] border border-slate-200 bg-white px-3 text-xs font-medium"
+            className="h-9 rounded-[10px] border border-slate-200 bg-white px-3 text-xs font-medium"
           >
             <option value="All">All Types</option>
             {CUSTOMER_TYPES.map((t) => (
@@ -133,7 +133,7 @@ export function CustomersPage() {
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             aria-label="Filter by status"
-            className="h-10 rounded-[10px] border border-slate-200 bg-white px-3 text-xs font-medium"
+            className="h-9 rounded-[10px] border border-slate-200 bg-white px-3 text-xs font-medium"
           >
             <option value="All">All Statuses</option>
             {CUSTOMER_STATUSES.map((s) => (
@@ -225,7 +225,7 @@ export function CustomersPage() {
                     >
                       <Eye className="h-3.5 w-3.5" />
                     </Link>
-                    <PermissionGate requires={[PERMISSIONS.ORDERS_CREATE, PERMISSIONS.MOVEMENTS_DISPATCH]} mode="any">
+                    <PermissionGate requires={PERMISSIONS.CUSTOMERS_EDIT}>
                       <button
                         type="button"
                         onClick={() => {
@@ -249,6 +249,8 @@ export function CustomersPage() {
                       >
                         <Power className="h-3.5 w-3.5" />
                       </button>
+                    </PermissionGate>
+                    <PermissionGate requires={PERMISSIONS.CUSTOMERS_DELETE}>
                       <button
                         type="button"
                         onClick={() => setDeleteTarget(cus)}

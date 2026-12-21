@@ -202,7 +202,7 @@ export function PurchaseDetailPage() {
             </Button>
 
             {canEdit && (
-              <PermissionGate requires={PERMISSIONS.ORDERS_CREATE}>
+              <PermissionGate requires={PERMISSIONS.ORDERS_EDIT}>
                 <Link to={`${basePath}/orders/${po.id}/edit`}>
                   <Button variant="outline" size="sm">
                     <Edit3 className="h-3.5 w-3.5" />
@@ -274,7 +274,7 @@ export function PurchaseDetailPage() {
             )}
 
             {canRecordPayment && (
-              <PermissionGate requires={PERMISSIONS.ORDERS_CREATE}>
+              <PermissionGate anyOf={[PERMISSIONS.FINANCE_CREATE, PERMISSIONS.ORDERS_EDIT]}>
                 <Button
                   variant="outline"
                   size="sm"
@@ -287,7 +287,7 @@ export function PurchaseDetailPage() {
             )}
 
             {canCancel && (
-              <PermissionGate requires={PERMISSIONS.ORDERS_APPROVE}>
+              <PermissionGate anyOf={[PERMISSIONS.ORDERS_DELETE, PERMISSIONS.ORDERS_APPROVE]}>
                 <Button
                   variant="danger"
                   size="sm"

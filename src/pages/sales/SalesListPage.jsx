@@ -77,10 +77,7 @@ export function SalesListPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const basePath = user?.assignedRole?.homePath || '/admin'
-  const canManage = usePermission(
-    [PERMISSIONS.ORDERS_CREATE, PERMISSIONS.MOVEMENTS_DISPATCH],
-    'any',
-  )
+  const canCreateSale = usePermission(PERMISSIONS.SALES_CREATE)
 
   const [orders, setOrders] = useState(() => listSalesOrders())
   const customers = useMemo(() => listCustomers(), [])
@@ -224,22 +221,21 @@ export function SalesListPage() {
         description="Manage orders, customers, invoices, and returns."
         actions={
           <>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                exportSalesOrdersToCsv(filteredOrders)
-                setNotice(`Exported ${filteredOrders.length} sales order(s) to CSV.`)
-              }}
-            >
-              <Download className="h-3.5 w-3.5" />
-              Export Sales Orders
-            </Button>
+            <PermissionGate anyOf={[PERMISSIONS.SALES_EXPORT, PERMISSIONS.REPORTS_EXPORT]}>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  exportSalesOrdersToCsv(filteredOrders)
+                  setNotice(`Exported ${filteredOrders.length} sales order(s) to CSV.`)
+                }}
+              >
+                <Download className="h-3.5 w-3.5" />
+                Export Sales Orders
+              </Button>
+            </PermissionGate>
 
-            <PermissionGate
-              requires={[PERMISSIONS.ORDERS_CREATE, PERMISSIONS.MOVEMENTS_DISPATCH]}
-              mode="any"
-            >
+            <PermissionGate requires={PERMISSIONS.SALES_CREATE}>
               <Button size="sm" onClick={() => navigate(`${basePath}/sales/new`)}>
                 <Plus className="h-3.5 w-3.5" />
                 Create Sales Order
@@ -259,7 +255,7 @@ export function SalesListPage() {
       )}
 
       {/* Date Range Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white px-4 py-3 shadow-2xs">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-slate-200/90 bg-white px-3.5 py-2 shadow-2xs">
         <div className="flex flex-wrap items-center gap-1.5">
           {DATE_PRESETS.map((preset) => (
             <button
@@ -413,7 +409,7 @@ export function SalesListPage() {
       <Card>
         <CardContent className="p-4 space-y-3">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <div className="relative flex-1 min-w-[230px]">
+            <div className="relative flex-1 min-w-0 w-full sm:min-w-[200px]">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 type="search"
@@ -423,7 +419,7 @@ export function SalesListPage() {
                   setCurrentPage(1)
                 }}
                 placeholder="Search by order number, customer name, or reference..."
-                className="h-10 w-full rounded-[10px] border border-slate-200/90 bg-slate-50/70 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none"
+                className="h-9 w-full rounded-[10px] border border-slate-200/90 bg-slate-50/70 pl-9 pr-3 text-[13px] text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none"
               />
             </div>
 
@@ -435,7 +431,7 @@ export function SalesListPage() {
                   setCustomerFilter(e.target.value)
                   setCurrentPage(1)
                 }}
-                className="h-10 rounded-[10px] border border-slate-200/90 bg-white px-3 text-xs font-medium text-slate-700"
+                className="h-9 rounded-[10px] border border-slate-200/90 bg-white px-3 text-xs font-medium text-slate-700"
               >
                 <option value="All">All Customers</option>
                 {customers.map((c) => (
@@ -452,7 +448,7 @@ export function SalesListPage() {
                   setStatusFilter(e.target.value)
                   setCurrentPage(1)
                 }}
-                className="h-10 rounded-[10px] border border-slate-200/90 bg-white px-3 text-xs font-medium text-slate-700"
+                className="h-9 rounded-[10px] border border-slate-200/90 bg-white px-3 text-xs font-medium text-slate-700"
               >
                 <option value="All">All Order Statuses</option>
                 {SO_STATUSES.map((s) => (
@@ -469,7 +465,7 @@ export function SalesListPage() {
                   setPaymentStatusFilter(e.target.value)
                   setCurrentPage(1)
                 }}
-                className="h-10 rounded-[10px] border border-slate-200/90 bg-white px-3 text-xs font-medium text-slate-700"
+                className="h-9 rounded-[10px] border border-slate-200/90 bg-white px-3 text-xs font-medium text-slate-700"
               >
                 <option value="All">All Payment Statuses</option>
                 {SO_PAYMENT_STATUSES.map((ps) => (
@@ -483,7 +479,7 @@ export function SalesListPage() {
                 aria-label="Sort sales orders"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="h-10 rounded-[10px] border border-slate-200/90 bg-white px-3 text-xs font-medium text-slate-700"
+                className="h-9 rounded-[10px] border border-slate-200/90 bg-white px-3 text-xs font-medium text-slate-700"
               >
                 {SORT_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -534,7 +530,7 @@ export function SalesListPage() {
                   Reset Filters
                 </Button>
               )}
-              {canManage && (
+              {canCreateSale && (
                 <Button size="sm" onClick={() => navigate(`${basePath}/sales/new`)}>
                   <Plus className="h-3.5 w-3.5" />
                   Create Sales Order
@@ -548,7 +544,6 @@ export function SalesListPage() {
           <SalesTable
             orders={paginatedOrders}
             basePath={basePath}
-            canManage={canManage}
             onQuickConfirm={handleQuickConfirm}
             onQuickPayment={setPaymentTarget}
             onQuickGenerateInvoice={handleQuickInvoice}

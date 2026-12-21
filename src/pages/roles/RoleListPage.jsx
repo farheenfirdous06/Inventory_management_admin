@@ -172,21 +172,23 @@ export function RoleListPage() {
         description="Manage workspace roles and user assignments."
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                exportRolesToCsv(filteredRoles)
-                setToast({
-                  tone: 'info',
-                  message: `Exported ${filteredRoles.length} role(s) to CSV.`,
-                })
-              }}
-            >
-              <Download className="h-3.5 w-3.5" />
-              Export CSV
-            </Button>
-            <PermissionGate requiredPermissions={[PERMISSIONS.ROLES_MANAGE]}>
+            <PermissionGate anyOf={[PERMISSIONS.ROLES_MANAGE, PERMISSIONS.REPORTS_EXPORT]}>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  exportRolesToCsv(filteredRoles)
+                  setToast({
+                    tone: 'info',
+                    message: `Exported ${filteredRoles.length} role(s) to CSV.`,
+                  })
+                }}
+              >
+                <Download className="h-3.5 w-3.5" />
+                Export CSV
+              </Button>
+            </PermissionGate>
+            <PermissionGate anyOf={[PERMISSIONS.ROLES_CREATE, PERMISSIONS.ROLES_MANAGE]}>
               <Button size="sm" onClick={() => navigate(`${basePath}/roles/new`)}>
                 <Plus className="h-3.5 w-3.5" />
                 Create New Role

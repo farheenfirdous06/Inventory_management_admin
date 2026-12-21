@@ -6,14 +6,23 @@ import {
   ShoppingBag,
   Users,
 } from 'lucide-react'
+import { PERMISSIONS } from '@/config/permissions'
+import { usePermission } from '@/hooks/usePermission'
 
 export function SalesSubNav({ basePath = '/admin' }) {
+  const canViewCustomers = usePermission(PERMISSIONS.CUSTOMERS_VIEW)
+  const canViewReports = usePermission(PERMISSIONS.REPORTS_VIEW)
+
   const items = [
     { label: 'Sales Orders', to: `${basePath}/sales`, end: true, icon: ShoppingBag },
-    { label: 'Customers', to: `${basePath}/sales/customers`, icon: Users },
+    ...(canViewCustomers
+      ? [{ label: 'Customers', to: `${basePath}/sales/customers`, icon: Users }]
+      : []),
     { label: 'Invoices', to: `${basePath}/sales/invoices`, icon: FileSpreadsheet },
     { label: 'Returns & Refunds', to: `${basePath}/sales/returns`, icon: RotateCcw },
-    { label: 'Sales Reports', to: `${basePath}/sales/reports`, icon: BarChart3 },
+    ...(canViewReports
+      ? [{ label: 'Sales Reports', to: `${basePath}/sales/reports`, icon: BarChart3 }]
+      : []),
   ]
 
   return (

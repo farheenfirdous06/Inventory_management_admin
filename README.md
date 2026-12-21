@@ -19,7 +19,7 @@ Web-based Inventory and ERP Management frontend built with React, Vite, and Tail
 - **Purchases:** Purchase orders, CGST/SGST and IGST calculation, approvals, partial/full goods receiving, payments, and reports.
 - **Sales & Invoicing:** Customer directory, sales orders with stock reservation and dispatch checks, GST invoices, payment collection, returns, and reports.
 - **Inventory & Warehouses:** Multi-warehouse stock tracking (`Available`, `Reserved`, `Damaged`, `In Transit`), stock adjustments, inter-warehouse transfers, immutable movement ledger, alerts, and weighted average valuation.
-- **User, Role & Permission Management:** Employee directory, dynamic departments/designations, bulk actions, custom/system roles, role permission matrix, templates, role comparison, and audit history.
+- **User, Role & Access Management:** Employee directory, dynamic departments/designations, custom/system roles, role assignments, role permission matrix, templates, audit history, and route/action-level access control.
 
 ## Getting Started
 

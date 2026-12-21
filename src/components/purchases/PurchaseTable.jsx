@@ -150,7 +150,7 @@ export function PurchaseTable({
                   </Link>
 
                   {canEdit && (
-                    <PermissionGate requires={PERMISSIONS.ORDERS_CREATE}>
+                    <PermissionGate requires={PERMISSIONS.ORDERS_EDIT}>
                       <Link
                         to={`${basePath}/orders/${po.id}/edit`}
                         title="Edit purchase order"
@@ -200,7 +200,7 @@ export function PurchaseTable({
                   )}
 
                   {canPay && (
-                    <PermissionGate requires={PERMISSIONS.ORDERS_CREATE}>
+                    <PermissionGate anyOf={[PERMISSIONS.FINANCE_CREATE, PERMISSIONS.ORDERS_EDIT]}>
                       <button
                         type="button"
                         onClick={() => onPaymentRequest?.(po)}

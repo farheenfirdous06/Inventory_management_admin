@@ -328,17 +328,19 @@ export function PurchaseListPage() {
               </Button>
             </Link>
 
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                exportPurchaseOrdersToCsv(filteredOrders)
-                setNotice(`Exported ${filteredOrders.length} purchase order(s) to CSV.`)
-              }}
-            >
-              <Download className="h-3.5 w-3.5" />
-              Export POs
-            </Button>
+            <PermissionGate anyOf={[PERMISSIONS.ORDERS_EXPORT, PERMISSIONS.REPORTS_EXPORT]}>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  exportPurchaseOrdersToCsv(filteredOrders)
+                  setNotice(`Exported ${filteredOrders.length} purchase order(s) to CSV.`)
+                }}
+              >
+                <Download className="h-3.5 w-3.5" />
+                Export POs
+              </Button>
+            </PermissionGate>
 
             <PermissionGate requires={PERMISSIONS.ORDERS_CREATE}>
               <Button
@@ -370,7 +372,7 @@ export function PurchaseListPage() {
       )}
 
       {/* Date Range Controls for Overview + Analytics */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white px-4 py-3 shadow-2xs">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-slate-200/90 bg-white px-3.5 py-2 shadow-2xs">
         <div className="flex flex-wrap items-center gap-1.5">
           {DATE_PRESETS.map((preset) => (
             <button
@@ -500,7 +502,7 @@ export function PurchaseListPage() {
       <Card>
         <CardContent className="p-4 space-y-3">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <div className="relative flex-1 min-w-[230px]">
+            <div className="relative flex-1 min-w-0 w-full sm:min-w-[200px]">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 type="search"
@@ -510,7 +512,7 @@ export function PurchaseListPage() {
                   setCurrentPage(1)
                 }}
                 placeholder="Search by PO number, supplier name, or reference..."
-                className="h-10 w-full rounded-[10px] border border-slate-200/90 bg-slate-50/70 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 transition-colors hover:border-slate-300 hover:bg-white focus:border-slate-900 focus:bg-white focus:outline-none"
+                className="h-9 w-full rounded-[10px] border border-slate-200/90 bg-slate-50/70 pl-9 pr-3 text-[13px] text-slate-900 placeholder:text-slate-400 transition-colors hover:border-slate-300 hover:bg-white focus:border-slate-900 focus:bg-white focus:outline-none"
               />
             </div>
 
@@ -522,7 +524,7 @@ export function PurchaseListPage() {
                   setSupplierFilter(e.target.value)
                   setCurrentPage(1)
                 }}
-                className="h-10 rounded-[10px] border border-slate-200/90 bg-white px-3 text-xs font-medium text-slate-700 focus:border-slate-900 focus:outline-none cursor-pointer"
+                className="h-9 rounded-[10px] border border-slate-200/90 bg-white px-3 text-xs font-medium text-slate-700 focus:border-slate-900 focus:outline-none cursor-pointer"
               >
                 <option value="All">All Suppliers</option>
                 {suppliers.map((sup) => (
@@ -539,7 +541,7 @@ export function PurchaseListPage() {
                   setStatusFilter(e.target.value)
                   setCurrentPage(1)
                 }}
-                className="h-10 rounded-[10px] border border-slate-200/90 bg-white px-3 text-xs font-medium text-slate-700 focus:border-slate-900 focus:outline-none cursor-pointer"
+                className="h-9 rounded-[10px] border border-slate-200/90 bg-white px-3 text-xs font-medium text-slate-700 focus:border-slate-900 focus:outline-none cursor-pointer"
               >
                 <option value="All">All PO Statuses</option>
                 {PO_STATUSES.map((status) => (
@@ -556,7 +558,7 @@ export function PurchaseListPage() {
                   setPaymentStatusFilter(e.target.value)
                   setCurrentPage(1)
                 }}
-                className="h-10 rounded-[10px] border border-slate-200/90 bg-white px-3 text-xs font-medium text-slate-700 focus:border-slate-900 focus:outline-none cursor-pointer"
+                className="h-9 rounded-[10px] border border-slate-200/90 bg-white px-3 text-xs font-medium text-slate-700 focus:border-slate-900 focus:outline-none cursor-pointer"
               >
                 <option value="All">All Payment Statuses</option>
                 {PAYMENT_STATUSES.map((ps) => (
@@ -570,7 +572,7 @@ export function PurchaseListPage() {
                 aria-label="Sort purchase orders"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="h-10 rounded-[10px] border border-slate-200/90 bg-white px-3 text-xs font-medium text-slate-700 focus:border-slate-900 focus:outline-none cursor-pointer"
+                className="h-9 rounded-[10px] border border-slate-200/90 bg-white px-3 text-xs font-medium text-slate-700 focus:border-slate-900 focus:outline-none cursor-pointer"
               >
                 {SORT_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>

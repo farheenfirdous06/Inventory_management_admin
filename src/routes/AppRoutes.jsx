@@ -53,6 +53,8 @@ import { SupplierDetailPage } from '@/pages/suppliers/SupplierDetailPage'
 import { SupplierFormPage } from '@/pages/suppliers/SupplierFormPage'
 import { SupplierListPage } from '@/pages/suppliers/SupplierListPage'
 import { StaffHome } from '@/pages/staff/StaffHome'
+import { RoleAssignmentDetailPage } from '@/pages/roles/RoleAssignmentDetailPage'
+import { RoleAssignmentListPage } from '@/pages/roles/RoleAssignmentListPage'
 import { RoleDetailPage } from '@/pages/roles/RoleDetailPage'
 import { RoleFormPage } from '@/pages/roles/RoleFormPage'
 import { RoleListPage } from '@/pages/roles/RoleListPage'
@@ -251,7 +253,7 @@ export function AppRoutes() {
           <Route
             element={
               <ProtectedRoute
-                requiredPermissions={[PERMISSIONS.SUPPLIERS_CREATE, PERMISSIONS.SUPPLIERS_EDIT, PERMISSIONS.SUPPLIERS_MANAGE]}
+                requiredPermissions={[PERMISSIONS.SUPPLIERS_CREATE, PERMISSIONS.SUPPLIERS_MANAGE]}
                 permissionMode="any"
               />
             }
@@ -263,6 +265,16 @@ export function AppRoutes() {
                 element={<SupplierFormPage />}
               />
             ))}
+          </Route>
+
+          <Route
+            element={
+              <ProtectedRoute
+                requiredPermissions={[PERMISSIONS.SUPPLIERS_EDIT, PERMISSIONS.SUPPLIERS_MANAGE]}
+                permissionMode="any"
+              />
+            }
+          >
             {SUPPLIER_BASE_PATHS.map((base) => (
               <Route
                 key={`${base}-edit`}
@@ -279,16 +291,25 @@ export function AppRoutes() {
             ))}
             {ORDER_BASE_PATHS.map((base) => (
               <Route
-                key={`${base}-reports`}
-                path={`${base}/reports`}
-                element={<PurchaseReportsPage />}
-              />
-            ))}
-            {ORDER_BASE_PATHS.map((base) => (
-              <Route
                 key={`${base}-detail`}
                 path={`${base}/:poId`}
                 element={<PurchaseDetailPage />}
+              />
+            ))}
+          </Route>
+
+          <Route
+            element={
+              <ProtectedRoute
+                requiredPermissions={[PERMISSIONS.ORDERS_VIEW, PERMISSIONS.REPORTS_VIEW]}
+              />
+            }
+          >
+            {ORDER_BASE_PATHS.map((base) => (
+              <Route
+                key={`${base}-reports`}
+                path={`${base}/reports`}
+                element={<PurchaseReportsPage />}
               />
             ))}
           </Route>
@@ -301,6 +322,9 @@ export function AppRoutes() {
                 element={<PurchaseFormPage />}
               />
             ))}
+          </Route>
+
+          <Route element={<ProtectedRoute requiredPermissions={[PERMISSIONS.ORDERS_EDIT]} />}>
             {ORDER_BASE_PATHS.map((base) => (
               <Route
                 key={`${base}-edit`}
@@ -319,23 +343,13 @@ export function AppRoutes() {
           <Route
             element={
               <ProtectedRoute
-                requiredPermissions={[PERMISSIONS.SALES_VIEW, PERMISSIONS.ORDERS_VIEW, PERMISSIONS.MOVEMENTS_DISPATCH]}
+                requiredPermissions={[PERMISSIONS.SALES_VIEW, PERMISSIONS.MOVEMENTS_DISPATCH]}
                 permissionMode="any"
               />
             }
           >
             {SALES_BASE_PATHS.map((base) => (
               <Route key={base} path={base} element={<SalesListPage />} />
-            ))}
-            {SALES_BASE_PATHS.map((base) => (
-              <Route key={`${base}-customers`} path={`${base}/customers`} element={<CustomersPage />} />
-            ))}
-            {SALES_BASE_PATHS.map((base) => (
-              <Route
-                key={`${base}-customer-detail`}
-                path={`${base}/customers/:customerId`}
-                element={<CustomerDetailPage />}
-              />
             ))}
             {SALES_BASE_PATHS.map((base) => (
               <Route key={`${base}-invoices`} path={`${base}/invoices`} element={<InvoicesPage />} />
@@ -351,29 +365,42 @@ export function AppRoutes() {
               <Route key={`${base}-returns`} path={`${base}/returns`} element={<SalesReturnsPage />} />
             ))}
             {SALES_BASE_PATHS.map((base) => (
-              <Route key={`${base}-reports`} path={`${base}/reports`} element={<SalesReportsPage />} />
+              <Route key={`${base}-detail`} path={`${base}/:orderId`} element={<SalesDetailPage />} />
+            ))}
+          </Route>
+
+          <Route element={<ProtectedRoute requiredPermissions={[PERMISSIONS.CUSTOMERS_VIEW]} />}>
+            {SALES_BASE_PATHS.map((base) => (
+              <Route key={`${base}-customers`} path={`${base}/customers`} element={<CustomersPage />} />
             ))}
             {SALES_BASE_PATHS.map((base) => (
-              <Route key={`${base}-detail`} path={`${base}/:orderId`} element={<SalesDetailPage />} />
+              <Route
+                key={`${base}-customer-detail`}
+                path={`${base}/customers/:customerId`}
+                element={<CustomerDetailPage />}
+              />
             ))}
           </Route>
 
           <Route
             element={
               <ProtectedRoute
-                requiredPermissions={[
-                  PERMISSIONS.SALES_CREATE,
-                  PERMISSIONS.SALES_EDIT,
-                  PERMISSIONS.ORDERS_CREATE,
-                  PERMISSIONS.MOVEMENTS_DISPATCH,
-                ]}
-                permissionMode="any"
+                requiredPermissions={[PERMISSIONS.SALES_VIEW, PERMISSIONS.REPORTS_VIEW]}
               />
             }
           >
             {SALES_BASE_PATHS.map((base) => (
+              <Route key={`${base}-reports`} path={`${base}/reports`} element={<SalesReportsPage />} />
+            ))}
+          </Route>
+
+          <Route element={<ProtectedRoute requiredPermissions={[PERMISSIONS.SALES_CREATE]} />}>
+            {SALES_BASE_PATHS.map((base) => (
               <Route key={`${base}-new`} path={`${base}/new`} element={<SalesFormPage />} />
             ))}
+          </Route>
+
+          <Route element={<ProtectedRoute requiredPermissions={[PERMISSIONS.SALES_EDIT]} />}>
             {SALES_BASE_PATHS.map((base) => (
               <Route key={`${base}-edit`} path={`${base}/:orderId/edit`} element={<SalesFormPage />} />
             ))}
@@ -433,6 +460,15 @@ export function AppRoutes() {
                 element={<InventoryValuationPage />}
               />
             ))}
+          </Route>
+
+          <Route
+            element={
+              <ProtectedRoute
+                requiredPermissions={[PERMISSIONS.MOVEMENTS_VIEW, PERMISSIONS.REPORTS_VIEW]}
+              />
+            }
+          >
             {INVENTORY_MOVEMENT_BASE_PATHS.map((base) => (
               <Route
                 key={`${base}-reports`}
@@ -440,6 +476,16 @@ export function AppRoutes() {
                 element={<InventoryReportsPage />}
               />
             ))}
+          </Route>
+
+          <Route
+            element={
+              <ProtectedRoute
+                requiredPermissions={[PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.SETTINGS_MANAGE]}
+                permissionMode="any"
+              />
+            }
+          >
             {INVENTORY_MOVEMENT_BASE_PATHS.map((base) => (
               <Route
                 key={`${base}-settings`}
@@ -480,7 +526,7 @@ export function AppRoutes() {
           <Route
             element={
               <ProtectedRoute
-                requiredPermissions={[PERMISSIONS.USERS_CREATE, PERMISSIONS.USERS_EDIT, PERMISSIONS.USERS_MANAGE]}
+                requiredPermissions={[PERMISSIONS.USERS_CREATE, PERMISSIONS.USERS_MANAGE]}
                 permissionMode="any"
               />
             }
@@ -488,6 +534,16 @@ export function AppRoutes() {
             {['/admin/users', '/manager/users', '/workspace/users'].map((base) => (
               <Route key={`${base}-new`} path={`${base}/new`} element={<UserFormPage />} />
             ))}
+          </Route>
+
+          <Route
+            element={
+              <ProtectedRoute
+                requiredPermissions={[PERMISSIONS.USERS_EDIT, PERMISSIONS.USERS_MANAGE]}
+                permissionMode="any"
+              />
+            }
+          >
             {['/admin/users', '/manager/users', '/workspace/users'].map((base) => (
               <Route key={`${base}-edit`} path={`${base}/:userId/edit`} element={<UserFormPage />} />
             ))}
@@ -506,7 +562,7 @@ export function AppRoutes() {
           <Route
             element={
               <ProtectedRoute
-                requiredPermissions={[PERMISSIONS.ROLES_CREATE, PERMISSIONS.ROLES_EDIT, PERMISSIONS.ROLES_MANAGE]}
+                requiredPermissions={[PERMISSIONS.ROLES_CREATE, PERMISSIONS.ROLES_MANAGE]}
                 permissionMode="any"
               />
             }
@@ -514,8 +570,28 @@ export function AppRoutes() {
             {['/admin/roles', '/manager/roles', '/workspace/roles'].map((base) => (
               <Route key={`${base}-new`} path={`${base}/new`} element={<RoleFormPage />} />
             ))}
+          </Route>
+
+          <Route
+            element={
+              <ProtectedRoute
+                requiredPermissions={[PERMISSIONS.ROLES_EDIT, PERMISSIONS.ROLES_MANAGE]}
+                permissionMode="any"
+              />
+            }
+          >
             {['/admin/roles', '/manager/roles', '/workspace/roles'].map((base) => (
               <Route key={`${base}-edit`} path={`${base}/:roleId/edit`} element={<RoleFormPage />} />
+            ))}
+          </Route>
+
+          {/* Role Assignment module routes (Phase 5.4) */}
+          <Route element={<ProtectedRoute requiredPermissions={[PERMISSIONS.ROLES_VIEW]} />}>
+            {['/admin/role-assignments', '/manager/role-assignments', '/workspace/role-assignments'].map((base) => (
+              <Route key={base} path={base} element={<RoleAssignmentListPage />} />
+            ))}
+            {['/admin/role-assignments', '/manager/role-assignments', '/workspace/role-assignments'].map((base) => (
+              <Route key={`${base}-detail`} path={`${base}/:userId`} element={<RoleAssignmentDetailPage />} />
             ))}
           </Route>
 
@@ -539,17 +615,20 @@ export function AppRoutes() {
           </Route>
 
           <Route element={<ProtectedRoute requiredPermissions={[PERMISSIONS.SETTINGS_VIEW]} />}>
-            <Route
-              path="/admin/settings"
-              element={
-                <WorkspaceModulePage
-                  title="System Settings"
-                  description="Global warehouse rules, threshold defaults, and security policies."
-                  requiredPermission={PERMISSIONS.SETTINGS_VIEW}
-                  actions={[{ label: 'Edit Settings', permission: PERMISSIONS.SETTINGS_MANAGE }]}
-                />
-              }
-            />
+            {['/admin/settings', '/manager/settings', '/workspace/settings'].map((path) => (
+              <Route
+                key={path}
+                path={path}
+                element={
+                  <WorkspaceModulePage
+                    title="System Settings"
+                    description="Global warehouse rules, threshold defaults, and security policies."
+                    requiredPermission={PERMISSIONS.SETTINGS_VIEW}
+                    actions={[{ label: 'Edit Settings', permission: PERMISSIONS.SETTINGS_MANAGE }]}
+                  />
+                }
+              />
+            ))}
           </Route>
         </Route>
       </Route>

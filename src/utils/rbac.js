@@ -1,7 +1,24 @@
 import { readStoredPermissionsCatalog } from '@/data/mockPermissions'
 
+export function isAccessActive(user) {
+  if (!user) return false
+  if (user.accountStatus && user.accountStatus !== 'active') return false
+  if (!user.assignedRole) return false
+  if (user.assignedRole.status && user.assignedRole.status !== 'Active') return false
+  return true
+}
+
 export function getSubjectPermissionKeys(subject) {
   if (!subject) return []
+  // Enforce active account & active role status when evaluating a User subject
+  if ('accountStatus' in subject && subject.accountStatus && subject.accountStatus !== 'active') {
+    return []
+  }
+  const roleObj = subject.assignedRole || (subject.roleCode ? subject : null)
+  if (roleObj && roleObj.status && roleObj.status !== 'Active') {
+    return []
+  }
+
   // Accepts either a User ({ assignedRole, directPermissions }) or a Role ({ permissionKeys })
   const rolePermissions =
     subject.assignedRole?.permissionKeys ||

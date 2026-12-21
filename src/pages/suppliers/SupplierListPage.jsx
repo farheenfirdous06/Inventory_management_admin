@@ -263,19 +263,21 @@ export function SupplierListPage() {
         description="Manage supplier contacts, tax details, and payment terms."
         actions={
           <>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                exportSuppliersToCsv(filteredSuppliers)
-                setNotice(`Exported ${filteredSuppliers.length} suppliers to CSV.`)
-              }}
-            >
-              <Download className="h-3.5 w-3.5" />
-              Export Suppliers
-            </Button>
+            <PermissionGate anyOf={[PERMISSIONS.SUPPLIERS_EXPORT, PERMISSIONS.REPORTS_EXPORT]}>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  exportSuppliersToCsv(filteredSuppliers)
+                  setNotice(`Exported ${filteredSuppliers.length} suppliers to CSV.`)
+                }}
+              >
+                <Download className="h-3.5 w-3.5" />
+                Export Suppliers
+              </Button>
+            </PermissionGate>
 
-            <PermissionGate requires={PERMISSIONS.SUPPLIERS_MANAGE}>
+            <PermissionGate anyOf={[PERMISSIONS.SUPPLIERS_CREATE, PERMISSIONS.SUPPLIERS_MANAGE]}>
               <Button
                 size="sm"
                 onClick={() => navigate(`${basePath}/suppliers/new`)}
@@ -338,7 +340,7 @@ export function SupplierListPage() {
       <Card>
         <CardContent className="p-4 space-y-3.5">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <div className="relative flex-1 min-w-[240px]">
+            <div className="relative flex-1 min-w-0 w-full sm:min-w-[200px]">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 type="search"
@@ -348,7 +350,7 @@ export function SupplierListPage() {
                   setCurrentPage(1)
                 }}
                 placeholder="Search by supplier name, code, email, or phone..."
-                className="h-10 w-full rounded-[10px] border border-slate-200/90 bg-slate-50/70 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 transition-colors hover:border-slate-300 hover:bg-white focus:border-slate-900 focus:bg-white focus:outline-none"
+                className="h-9 w-full rounded-[10px] border border-slate-200/90 bg-slate-50/70 pl-9 pr-3 text-[13px] text-slate-900 placeholder:text-slate-400 transition-colors hover:border-slate-300 hover:bg-white focus:border-slate-900 focus:bg-white focus:outline-none"
               />
             </div>
 
@@ -360,7 +362,7 @@ export function SupplierListPage() {
                   setStatusFilter(e.target.value)
                   setCurrentPage(1)
                 }}
-                className="h-10 rounded-[10px] border border-slate-200/90 bg-white px-3 text-xs font-medium text-slate-700 focus:border-slate-900 focus:outline-none cursor-pointer"
+                className="h-9 rounded-[10px] border border-slate-200/90 bg-white px-3 text-xs font-medium text-slate-700 focus:border-slate-900 focus:outline-none cursor-pointer"
               >
                 <option value="All">All Statuses</option>
                 {SUPPLIER_STATUSES.map((status) => (
@@ -377,7 +379,7 @@ export function SupplierListPage() {
                   setTypeFilter(e.target.value)
                   setCurrentPage(1)
                 }}
-                className="h-10 rounded-[10px] border border-slate-200/90 bg-white px-3 text-xs font-medium text-slate-700 focus:border-slate-900 focus:outline-none cursor-pointer"
+                className="h-9 rounded-[10px] border border-slate-200/90 bg-white px-3 text-xs font-medium text-slate-700 focus:border-slate-900 focus:outline-none cursor-pointer"
               >
                 <option value="All">All Types</option>
                 {SUPPLIER_TYPES.map((type) => (
@@ -394,7 +396,7 @@ export function SupplierListPage() {
                   setLocationFilter(e.target.value)
                   setCurrentPage(1)
                 }}
-                className="h-10 rounded-[10px] border border-slate-200/90 bg-white px-3 text-xs font-medium text-slate-700 focus:border-slate-900 focus:outline-none cursor-pointer"
+                className="h-9 rounded-[10px] border border-slate-200/90 bg-white px-3 text-xs font-medium text-slate-700 focus:border-slate-900 focus:outline-none cursor-pointer"
               >
                 <option value="All">All Locations</option>
                 {locationOptions.map((city) => (
@@ -410,7 +412,7 @@ export function SupplierListPage() {
                   setPreferredOnly((prev) => !prev)
                   setCurrentPage(1)
                 }}
-                className={`inline-flex h-10 items-center gap-1.5 rounded-[10px] border px-3 text-xs font-medium transition-colors cursor-pointer ${
+                className={`inline-flex h-9 items-center gap-1.5 rounded-[10px] border px-3 text-xs font-medium transition-colors cursor-pointer ${
                   preferredOnly
                     ? 'border-amber-300 bg-amber-50 text-amber-800'
                     : 'border-slate-200/90 bg-white text-slate-700 hover:bg-slate-50'
@@ -424,7 +426,7 @@ export function SupplierListPage() {
                 aria-label="Sort suppliers"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="h-10 rounded-[10px] border border-slate-200/90 bg-white px-3 text-xs font-medium text-slate-700 focus:border-slate-900 focus:outline-none cursor-pointer"
+                className="h-9 rounded-[10px] border border-slate-200/90 bg-white px-3 text-xs font-medium text-slate-700 focus:border-slate-900 focus:outline-none cursor-pointer"
               >
                 {SORT_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
