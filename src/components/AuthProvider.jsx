@@ -16,7 +16,11 @@ export function AuthProvider({ children }) {
       setUser(refreshed)
     }
     window.addEventListener('stockflow:roles-updated', refreshSessionRole)
-    return () => window.removeEventListener('stockflow:roles-updated', refreshSessionRole)
+    window.addEventListener('stockflow:users-updated', refreshSessionRole)
+    return () => {
+      window.removeEventListener('stockflow:roles-updated', refreshSessionRole)
+      window.removeEventListener('stockflow:users-updated', refreshSessionRole)
+    }
   }, [])
 
   const login = useCallback(async (credentials) => {

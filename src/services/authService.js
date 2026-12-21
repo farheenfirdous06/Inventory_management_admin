@@ -43,6 +43,36 @@ export function readStoredUsers() {
 
 export function writeStoredUsers(users) {
   localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users))
+
+  try {
+    const syncSession = (storage) => {
+      if (!storage || typeof storage.getItem !== 'function') return
+      const raw = storage.getItem(SESSION_STORAGE_KEY)
+      if (!raw) return
+      const parsed = JSON.parse(raw)
+      if (!parsed?.user?.id) return
+      const freshUser = (users || []).find((u) => u.id === parsed.user.id)
+      if (!freshUser) return
+      const { password: _pwd, ...withoutPassword } = freshUser
+      storage.setItem(
+        SESSION_STORAGE_KEY,
+        JSON.stringify({ ...parsed, user: withoutPassword }),
+      )
+    }
+    syncSession(localStorage)
+    syncSession(typeof sessionStorage !== 'undefined' ? sessionStorage : null)
+  } catch {
+    // Ignore storage sync errors in restricted environments
+  }
+
+  if (
+    typeof window !== 'undefined' &&
+    typeof window.dispatchEvent === 'function' &&
+    typeof Event === 'function'
+  ) {
+    window.dispatchEvent(new Event('stockflow:users-updated'))
+  }
+  return users
 }
 
 function hydrateSafeUser(user) {

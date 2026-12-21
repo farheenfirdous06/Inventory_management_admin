@@ -44,6 +44,8 @@ function enrichUser(raw) {
   const assignedRole = findDynamicRoleById(raw.roleId)
   const statusLabel = getUserStatusLabel(raw.accountStatus)
   const registrationDate = (raw.createdAt || raw.joiningDate || '').slice(0, 10)
+  const assignmentDate = raw.roleAssignedAt || (raw.roleId ? registrationDate : '')
+  const assignmentUpdatedAt = raw.roleAssignmentUpdatedAt || (raw.roleId ? raw.createdAt || registrationDate : '')
 
   return {
     ...raw,
@@ -56,6 +58,9 @@ function enrichUser(raw) {
     address: raw.address || '',
     lastLoginAt: raw.lastLoginAt || null,
     registrationDate,
+    assignmentDate,
+    assignmentUpdatedAt,
+    assignmentRemarks: raw.roleAssignmentRemarks || '',
     statusLabel,
     assignedRole,
     activities: Array.isArray(raw.activities) ? raw.activities : [],
