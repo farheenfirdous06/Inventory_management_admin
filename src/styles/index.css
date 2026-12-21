@@ -16,9 +16,13 @@
 }
 
 @layer base {
+  html {
+    font-size: clamp(14px, 0.25vw + 13px, 15px);
+  }
+
   @media (min-width: 1024px) {
     html {
-      font-size: 14.5px;
+      font-size: clamp(13px, 0.28vw + 10px, 15px);
     }
   }
 

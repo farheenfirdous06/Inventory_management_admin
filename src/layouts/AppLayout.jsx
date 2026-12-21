@@ -54,6 +54,7 @@ export function AppLayout({ children }) {
         const isWarehousesRoute = activeItem.to.includes('/warehouses')
         const isMovementsRoute = activeItem.to.includes('/movements')
         const isUsersRoute = activeItem.to.includes('/users')
+        const isRoleAssignmentsRoute = activeItem.to.includes('/role-assignments')
         const isRolesRoute = activeItem.to.includes('/roles')
         const isPermissionsRoute = activeItem.to.includes('/permissions')
         const entityName = isCategoriesRoute
@@ -68,8 +69,10 @@ export function AppLayout({ children }) {
                   ? 'Warehouse'
                   : isUsersRoute
                     ? 'User'
-                    : isRolesRoute
-                      ? 'Role'
+                    : isRoleAssignmentsRoute
+                      ? 'Role Assignment'
+                      : isRolesRoute
+                        ? 'Role'
                       : isPermissionsRoute
                         ? 'Permission'
                         : 'Product'
@@ -172,8 +175,8 @@ export function AppLayout({ children }) {
           onLogout={handleLogout}
         />
 
-        <main className="flex-1">
-          <div className="animate-sf-page mx-auto w-full max-w-[1600px] px-4 py-4 sm:px-5 lg:px-6">
+        <main className="flex-1 min-w-0">
+          <div className="animate-sf-page mx-auto w-full max-w-[1680px] px-3.5 py-3.5 sm:px-5 lg:px-6">
             {children || <Outlet />}
           </div>
         </main>

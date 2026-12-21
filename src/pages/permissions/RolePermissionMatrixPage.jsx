@@ -193,7 +193,7 @@ export function RolePermissionMatrixPage() {
                 id="matrix-role"
                 value={selectedRole?.id || ''}
                 onChange={(e) => handleSelectRole(e.target.value)}
-                className="h-9 min-w-[230px] rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-900 outline-none focus:border-teal-500"
+                className="h-9 w-full min-w-0 sm:min-w-[220px] rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-900 outline-none focus:border-teal-500"
               >
                 {roles.map((r) => (
                   <option key={r.id} value={r.id}>
@@ -263,7 +263,7 @@ export function RolePermissionMatrixPage() {
             <table className="w-full border-collapse text-left text-xs">
               <thead className="sticky top-0 z-10 bg-slate-50 shadow-2xs">
                 <tr className="border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  <th className="sticky left-0 z-20 min-w-[230px] bg-slate-50 px-4 py-3">
+                  <th className="sticky left-0 z-20 min-w-[140px] sm:min-w-[210px] bg-slate-50 px-3 sm:px-4 py-2.5">
                     Module / Group
                   </th>
                   {PERMISSION_ACTIONS.map((action) => (

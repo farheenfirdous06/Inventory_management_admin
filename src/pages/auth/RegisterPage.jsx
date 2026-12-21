@@ -173,7 +173,7 @@ export function RegisterPage() {
       <AuthBrandPanel />
 
       {/* Right Form Rail */}
-      <div className="flex w-full lg:w-[44%] xl:w-[42%] flex-col justify-between border-l border-slate-200/80 bg-white px-6 py-6 sm:px-10 lg:px-12 xl:px-14">
+      <div className="flex w-full lg:w-[44%] xl:w-[42%] flex-col justify-between border-l border-slate-200/80 bg-white px-5 py-5 sm:px-8 lg:px-10">
         {/* Brand Header */}
         <header className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
@@ -204,17 +204,17 @@ export function RegisterPage() {
         </header>
 
         {/* Form Body */}
-        <main className="my-auto py-7">
-          <div className="animate-sf-page mx-auto w-full max-w-[440px]">
+        <main className="my-auto py-5">
+          <div className="animate-sf-page mx-auto w-full max-w-[430px]">
             {/* Segmented Mode Switcher */}
-            <div className="mb-7 grid grid-cols-2 rounded-[10px] border border-slate-200/90 bg-slate-100/75 p-1">
+            <div className="mb-5 grid grid-cols-2 rounded-[10px] border border-slate-200/90 bg-slate-100/75 p-1">
               <Link
                 to="/login"
-                className="rounded-lg py-2 text-center text-xs font-medium text-slate-500 transition-colors hover:text-slate-900"
+                className="rounded-lg py-1.5 text-center text-xs font-medium text-slate-500 transition-colors hover:text-slate-900"
               >
                 Login
               </Link>
-              <div className="rounded-lg bg-white py-2 text-center text-xs font-semibold text-slate-950 shadow-2xs">
+              <div className="rounded-lg bg-white py-1.5 text-center text-xs font-semibold text-slate-950 shadow-2xs">
                 Register
               </div>
             </div>

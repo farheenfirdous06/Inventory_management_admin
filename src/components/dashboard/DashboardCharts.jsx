@@ -102,7 +102,7 @@ export function SalesOverviewCard({ data, totalRevenue, rangeLabel, loading }) {
         {loading ? (
           <ChartSkeleton />
         ) : (
-          <div className="h-64 w-full">
+          <div className="h-52 sm:h-56 xl:h-60 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart
                 key={`sales-${rangeLabel}`}
@@ -176,7 +176,7 @@ export function PurchaseOverviewCard({ data, totalPurchases, rangeLabel, loading
         {loading ? (
           <ChartSkeleton />
         ) : (
-          <div className="h-64 w-full">
+          <div className="h-52 sm:h-56 xl:h-60 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 key={`purchase-${rangeLabel}`}
@@ -261,7 +261,7 @@ export function SalesVsPurchasesCard({ data, rangeLabel, loading }) {
         {loading ? (
           <ChartSkeleton />
         ) : (
-          <div className="h-72 w-full">
+          <div className="h-56 sm:h-60 xl:h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 key={`compare-${rangeLabel}`}
@@ -335,7 +335,7 @@ export function InventoryCategoryCard({ categories, totalValue, loading }) {
           <ChartSkeleton />
         ) : (
           <>
-            <div className="relative h-52 w-full">
+            <div className="relative h-44 sm:h-48 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
@@ -409,7 +409,7 @@ export function StockStatusCard({ stockStatus, totalProducts, loading }) {
           <ChartSkeleton />
         ) : (
           <>
-            <div className="relative h-52 w-full">
+            <div className="relative h-44 sm:h-48 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie

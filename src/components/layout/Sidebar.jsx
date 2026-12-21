@@ -145,12 +145,12 @@ export function Sidebar({
       {/* Desktop Collapsible Rail */}
       <aside
         className={`hidden lg:block lg:shrink-0 transition-[width] duration-200 ease-out ${
-          collapsed ? 'lg:w-[66px]' : 'lg:w-[228px]'
+          collapsed ? 'lg:w-[64px]' : 'lg:w-[clamp(204px,15.5vw,232px)]'
         }`}
       >
         <div
           className={`fixed inset-y-0 left-0 z-30 transition-[width] duration-200 ease-out ${
-            collapsed ? 'w-[66px]' : 'w-[228px]'
+            collapsed ? 'w-[64px]' : 'w-[clamp(204px,15.5vw,232px)]'
           }`}
         >
           {renderNavContent(collapsed)}

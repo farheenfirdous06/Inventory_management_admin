@@ -73,7 +73,7 @@ export function SalesRevenueTrendCard({
             No sales records in selected range.
           </div>
         ) : (
-          <div className="h-60 w-full">
+          <div className="h-52 sm:h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={data} margin={{ top: 10, right: 10, left: -8, bottom: 0 }}>
                 <defs>
@@ -122,7 +122,7 @@ export function SalesPaymentOverviewCard({ data = [] }) {
           </div>
         ) : (
           <div className="grid items-center gap-4 sm:grid-cols-2">
-            <div className="h-52 w-full">
+            <div className="h-44 sm:h-48 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie

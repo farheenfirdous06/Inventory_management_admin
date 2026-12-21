@@ -55,7 +55,7 @@ export function StockOverviewChartCard({ data = [], totalProducts = 0 }) {
           </div>
         ) : (
           <div className="grid items-center gap-4 sm:grid-cols-2">
-            <div className="h-52 w-full">
+            <div className="h-44 sm:h-48 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
@@ -114,7 +114,7 @@ export function InventoryValueChartCard({ data = [], totalValue = 0 }) {
             No valuation data.
           </div>
         ) : (
-          <div className="h-56 w-full">
+          <div className="h-48 sm:h-52 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data} margin={{ top: 10, right: 10, left: -8, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
@@ -154,7 +154,7 @@ export function MonthlyMovementChartCard({ data = [], stockIn = 0, stockOut = 0 
             No movements in selected range.
           </div>
         ) : (
-          <div className="h-56 w-full">
+          <div className="h-48 sm:h-52 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data} margin={{ top: 10, right: 10, left: -12, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />

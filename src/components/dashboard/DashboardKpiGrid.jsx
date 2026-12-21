@@ -63,8 +63,8 @@ const ACCENT_STYLES = {
 function MiniSparkline({ points = [], color = '#0d9488' }) {
   const gradId = useId()
   if (!points.length) return null
-  const width = 80
-  const height = 28
+  const width = 72
+  const height = 24
   const min = Math.min(...points)
   const max = Math.max(...points)
   const range = max - min || 1
@@ -153,29 +153,29 @@ function KpiCardItem({
       type="button"
       onClick={onClick}
       style={{ animationDelay: `${index * 55}ms` }}
-      className={`animate-sf-card group relative w-full overflow-hidden rounded-2xl border p-4 text-left shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:shadow-slate-900/8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 cursor-pointer ${theme.card}`}
+      className={`animate-sf-card group relative w-full overflow-hidden rounded-xl border p-3.5 text-left shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:shadow-slate-900/8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 cursor-pointer ${theme.card}`}
     >
       {/* Colored top accent strip */}
       <div
         className={`absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r opacity-85 transition-opacity duration-200 group-hover:opacity-100 ${theme.bar}`}
       />
 
-      <div className="flex items-start justify-between gap-2.5">
+      <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="text-xs font-medium text-slate-600 truncate">{label}</p>
-          <p className="mt-1.5 text-xl font-semibold tabular-nums tracking-[-0.025em] text-slate-950">
+          <p className="mt-1 text-[clamp(1.1rem,1.25vw,1.35rem)] font-semibold tabular-nums tracking-[-0.025em] text-slate-950">
             {formattedValue}
           </p>
         </div>
 
         <div
-          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105 ${theme.icon}`}
+          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-transform duration-200 group-hover:scale-105 ${theme.icon}`}
         >
           <Icon className="h-4 w-4" />
         </div>
       </div>
 
-      <div className="mt-2.5 flex items-center justify-between gap-2">
+      <div className="mt-2 flex items-center justify-between gap-2">
         <span
           className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold shrink-0 ${
             positive
@@ -194,7 +194,7 @@ function KpiCardItem({
         <MiniSparkline points={sparkline} color={theme.stroke} />
       </div>
 
-      <div className="mt-2.5 flex items-center justify-between border-t border-slate-200/60 pt-2 text-[11px]">
+      <div className="mt-2 flex items-center justify-between border-t border-slate-200/60 pt-1.5 text-[11px]">
         <span className="truncate text-slate-500">{comparison}</span>
         <span className="font-semibold text-slate-800 opacity-0 transition-all duration-150 group-hover:opacity-100 group-hover:translate-x-0.5">
           Inspect →
@@ -301,7 +301,7 @@ export function DashboardKpiGrid({ kpis, trendMeta, loading, onSelectKpi }) {
   return (
     <section
       aria-label="Key inventory KPIs"
-      className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+      className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
     >
       {cards.map((card, index) => (
         <KpiCardItem

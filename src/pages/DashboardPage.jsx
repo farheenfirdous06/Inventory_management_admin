@@ -166,7 +166,7 @@ export function DashboardPage() {
       </section>
 
       {/* Comparative Bar + Category Donut + Stock Status Donut */}
-      <section aria-label="Inventory distribution and comparison" className="grid gap-6 lg:grid-cols-2 xl:grid-cols-12">
+      <section aria-label="Inventory distribution and comparison" className="grid gap-4 lg:grid-cols-2 xl:grid-cols-12">
         <div className="lg:col-span-2 xl:col-span-6">
           <SalesVsPurchasesCard
             data={snapshot.timeSeries}
@@ -191,7 +191,7 @@ export function DashboardPage() {
       </section>
 
       {/* Inventory Alerts + Top Selling Products */}
-      <section aria-label="Alerts and top products" className="grid gap-6 xl:grid-cols-12">
+      <section aria-label="Alerts and top products" className="grid gap-4 xl:grid-cols-12">
         <div className="xl:col-span-7">
           <InventoryAlertsCard
             alerts={snapshot.alertProducts}

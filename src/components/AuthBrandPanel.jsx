@@ -43,7 +43,7 @@ const SKU_ROWS = [
 
 export function AuthBrandPanel() {
   return (
-    <aside className="relative hidden lg:flex flex-1 flex-col justify-between overflow-hidden bg-[#090d16] p-10 xl:p-14 text-white">
+    <aside className="relative hidden lg:flex flex-1 flex-col justify-between overflow-hidden bg-[#090d16] p-7 xl:p-10 text-white">
       {/* Subtle layered radial glow & engineering dot grid */}
       <div className="pointer-events-none absolute -right-28 -top-24 h-[460px] w-[460px] rounded-full bg-teal-500/15 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-32 left-10 h-[380px] w-[380px] rounded-full bg-indigo-500/12 blur-3xl" />
@@ -70,12 +70,12 @@ export function AuthBrandPanel() {
       </div>
 
       {/* Center Product Showcase */}
-      <div className="relative z-10 my-auto py-8 space-y-7 max-w-2xl mx-auto w-full">
-        <div className="space-y-3">
+      <div className="relative z-10 my-auto py-5 space-y-5 max-w-2xl mx-auto w-full">
+        <div className="space-y-2.5">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-teal-400">
             Enterprise Supply Chain Control
           </p>
-          <h2 className="text-3xl xl:text-[36px] font-semibold leading-[1.15] tracking-[-0.025em] text-white">
+          <h2 className="text-[clamp(1.45rem,2.1vw,2.1rem)] font-semibold leading-[1.15] tracking-[-0.025em] text-white">
             One unified ledger for every warehouse, SKU, and operator.
           </h2>
           <p className="max-w-xl text-sm leading-relaxed text-slate-400">

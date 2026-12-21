@@ -104,21 +104,21 @@ export function WarehousesPage() {
 
       <Card>
         <CardContent className="p-4 flex flex-wrap items-center gap-3">
-          <div className="relative flex-1 min-w-[220px]">
+          <div className="relative flex-1 min-w-0 w-full sm:min-w-[200px]">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by warehouse name, code, city, or manager..."
-              className="h-10 w-full rounded-[10px] border border-slate-200/90 bg-slate-50/70 pl-9 pr-3 text-sm"
+              className="h-9 w-full rounded-[10px] border border-slate-200/90 bg-slate-50/70 pl-9 pr-3 text-[13px]"
             />
           </div>
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
             aria-label="Filter by warehouse type"
-            className="h-10 rounded-[10px] border border-slate-200 bg-white px-3 text-xs font-medium"
+            className="h-9 rounded-[10px] border border-slate-200 bg-white px-3 text-xs font-medium"
           >
             <option value="All">All Types</option>
             {WAREHOUSE_TYPES.map((t) => (
@@ -129,7 +129,7 @@ export function WarehousesPage() {
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             aria-label="Filter by status"
-            className="h-10 rounded-[10px] border border-slate-200 bg-white px-3 text-xs font-medium"
+            className="h-9 rounded-[10px] border border-slate-200 bg-white px-3 text-xs font-medium"
           >
             <option value="All">All Statuses</option>
             {WAREHOUSE_STATUSES.map((s) => (

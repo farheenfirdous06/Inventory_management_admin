@@ -39,12 +39,12 @@ export function DashboardWelcome({
   return (
     <section
       aria-label="Dashboard header"
-      className="animate-sf-card relative overflow-hidden rounded-2xl border border-slate-200/90 bg-gradient-to-br from-white via-white to-teal-50/50 p-4 sm:p-5 shadow-xs"
+      className="animate-sf-card relative overflow-hidden rounded-2xl border border-slate-200/90 bg-gradient-to-br from-white via-white to-teal-50/50 p-3.5 sm:p-4 shadow-xs"
     >
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-teal-600 via-indigo-600 to-sky-500" />
-      <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+      <div className="flex flex-col gap-3.5 xl:flex-row xl:items-center xl:justify-between">
         <div>
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <Badge tone={user?.assignedRole?.badgeTone || 'brand'} dot>
               {roleName} Workspace
             </Badge>
@@ -54,15 +54,15 @@ export function DashboardWelcome({
             </span>
           </div>
 
-          <h1 className="mt-2 text-xl sm:text-[22px] font-semibold tracking-[-0.025em] text-slate-950">
+          <h1 className="mt-1.5 text-[clamp(1.15rem,1.4vw,1.45rem)] font-semibold tracking-[-0.025em] text-slate-950">
             {getGreetingPrefix()}, {firstName}
           </h1>
-          <p className="mt-0.5 text-[13px] text-slate-500">
+          <p className="mt-0.5 text-xs sm:text-[13px] text-slate-500">
             Monitor real-time stock health, sales velocity, and procurement activity across {user?.warehouse || 'your facilities'}.
           </p>
         </div>
 
-        <div className="flex flex-col gap-3 sm:items-end">
+        <div className="flex flex-col gap-2 sm:items-end">
           {/* Quick Actions + Refresh */}
           <div className="flex flex-wrap items-center gap-2">
             <PermissionGate requires={PERMISSIONS.INVENTORY_CREATE}>

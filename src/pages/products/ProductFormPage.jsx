@@ -817,7 +817,7 @@ export function ProductFormPage() {
                         }
                       }}
                       placeholder="Add tag & press Enter"
-                      className="h-10 flex-1 rounded-[10px] border border-slate-200 bg-slate-50/70 px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none"
+                      className="h-9 flex-1 rounded-[10px] border border-slate-200 bg-slate-50/70 px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none"
                     />
                     <Button variant="outline" size="md" onClick={handleAddTag}>
                       <Plus className="h-3.5 w-3.5" />

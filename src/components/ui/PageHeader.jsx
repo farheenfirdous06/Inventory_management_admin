@@ -1,11 +1,11 @@
 export function PageHeader({ title, description, badge, actions, className = '' }) {
   return (
     <div
-      className={`flex flex-wrap items-start justify-between gap-3 border-b border-slate-200/80 pb-3.5 ${className}`}
+      className={`flex flex-wrap items-start justify-between gap-3 border-b border-slate-200/80 pb-3 ${className}`}
     >
-      <div>
+      <div className="min-w-0">
         {badge && <div className="mb-1.5">{badge}</div>}
-        <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-slate-900">
+        <h1 className="text-[clamp(1.125rem,1.2vw,1.35rem)] font-semibold tracking-tight text-slate-900">
           {title}
         </h1>
         {description && (
