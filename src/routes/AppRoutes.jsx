@@ -19,6 +19,7 @@ import { InventoryDashboardPage } from '@/pages/inventory/InventoryDashboardPage
 import { InventoryReportsPage } from '@/pages/inventory/InventoryReportsPage'
 import { InventorySettingsPage } from '@/pages/inventory/InventorySettingsPage'
 import { InventoryValuationPage } from '@/pages/inventory/InventoryValuationPage'
+import { ActivityAccessLogsPage } from '@/pages/logs/ActivityAccessLogsPage'
 import { StockAdjustmentsPage } from '@/pages/inventory/StockAdjustmentsPage'
 import { StockAlertsPage } from '@/pages/inventory/StockAlertsPage'
 import { StockDetailPage } from '@/pages/inventory/StockDetailPage'
@@ -611,6 +612,24 @@ export function AppRoutes() {
             ))}
             {['/admin/permissions', '/manager/permissions', '/workspace/permissions'].map((base) => (
               <Route key={`${base}-detail`} path={`${base}/:permissionId`} element={<PermissionDetailPage />} />
+            ))}
+          </Route>
+
+          {/* User Activity & Access Logs routes (Phase 5.6) */}
+          <Route
+            element={
+              <ProtectedRoute
+                requiredPermissions={[
+                  PERMISSIONS.USERS_VIEW,
+                  PERMISSIONS.ROLES_VIEW,
+                  PERMISSIONS.PERMISSIONS_VIEW,
+                ]}
+                permissionMode="any"
+              />
+            }
+          >
+            {['/admin/activity-logs', '/manager/activity-logs', '/workspace/activity-logs'].map((path) => (
+              <Route key={path} path={path} element={<ActivityAccessLogsPage />} />
             ))}
           </Route>
 
