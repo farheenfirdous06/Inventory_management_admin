@@ -42,13 +42,13 @@ import {
 import { formatCurrencyINR } from '@/data/mockDashboardData'
 import { MOCK_WAREHOUSES } from '@/data/mockProducts'
 import {
-  COMPANY_SELLER_INFO,
   SALES_CHANNELS,
   SALES_PAYMENT_METHODS,
 } from '@/data/mockSales'
 import { PAYMENT_TERMS_OPTIONS } from '@/data/mockSuppliers'
 import { useAuth } from '@/hooks/useAuth'
 import { listSelectableCustomersForSales } from '@/services/customerService'
+import { getGstRateOptions, getGstSettings } from '@/services/gstService'
 import { listProducts } from '@/services/productService'
 import {
   createSalesOrder,
@@ -432,7 +432,7 @@ export function SalesFormPage() {
                     <p className="text-slate-500">
                       {selectedCustomer.locationLabel} (
                       {selectedCustomer.state?.toLowerCase() ===
-                      COMPANY_SELLER_INFO.state.toLowerCase()
+                      (getGstSettings().state || '').toLowerCase()
                         ? 'Intra-state CGST+SGST'
                         : 'Inter-state IGST'}
                       )
@@ -693,15 +693,18 @@ export function SalesFormPage() {
                             />
                           </TableCell>
                           <TableCell className="text-right">
-                            <input
-                              type="number"
-                              min="0"
-                              max="100"
-                              step="1"
-                              value={item.taxPercent}
+                            <select
+                              value={String(item.taxPercent ?? 0)}
                               onChange={(e) => handleLineChange(item.lineId, 'taxPercent', e.target.value)}
-                              className="h-8 w-16 rounded-lg border border-slate-200 bg-white px-2 text-right font-mono text-xs"
-                            />
+                              aria-label={`Tax percent for ${item.productName}`}
+                              className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-right font-mono text-xs"
+                            >
+                              {getGstRateOptions(item.taxPercent).map((opt) => (
+                                <option key={opt.value} value={opt.value}>
+                                  {opt.value}%
+                                </option>
+                              ))}
+                            </select>
                           </TableCell>
                           <TableCell className="text-right font-mono text-xs font-semibold text-slate-950 whitespace-nowrap">
                             {formatCurrencyINR(item.lineTotal)}

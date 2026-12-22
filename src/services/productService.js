@@ -2,11 +2,13 @@ import {
   getRootCategory,
   readStoredCategories,
 } from '../data/mockCategories.js'
+import { readStoredGstSettings } from '../data/mockGst.js'
 import {
   INITIAL_PRODUCTS,
   MOCK_BRANDS,
   getCategoryName,
 } from '../data/mockProducts.js'
+import { calculateGstBreakdown } from '../utils/gstUtils.js'
 import {
   aggregateProductTotalsFromBalances,
   applyPurchaseReceiptToBalances,
@@ -99,9 +101,18 @@ export function calculatePricingMetrics({
   const listPrice = Math.max(0, Number(sellingPrice) || 0)
   const discount = Math.min(100, Math.max(0, Number(discountPercent) || 0))
   const tax = Math.max(0, Number(taxPercent) || 0)
+  const settings = readStoredGstSettings()
 
-  const netSellingPrice = listPrice * (1 - discount / 100)
-  const priceWithTax = netSellingPrice * (1 + tax / 100)
+  const discountedPrice = listPrice * (1 - discount / 100)
+  const breakdown = calculateGstBreakdown({
+    amount: discountedPrice,
+    gstRate: tax,
+    calculationMethod: settings.calculationMethod,
+    registrationType: settings.registrationType,
+  })
+
+  const netSellingPrice = breakdown.taxableAmount
+  const priceWithTax = breakdown.totalAmount
   const profitPerUnit = netSellingPrice - cost
   const marginPercent =
     netSellingPrice > 0 ? (profitPerUnit / netSellingPrice) * 100 : 0

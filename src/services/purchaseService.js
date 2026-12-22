@@ -1,8 +1,8 @@
 import {
-  COMPANY_WAREHOUSE_STATE,
   readStoredPurchases,
   writeStoredPurchases,
 } from '../data/mockPurchases.js'
+import { resolveGstSupplyType } from '../utils/gstUtils.js'
 import {
   calculatePurchaseOrderPricing,
   roundCurrency,
@@ -11,6 +11,7 @@ import {
   validatePurchaseOrderForm,
 } from '../utils/purchaseValidation.js'
 import { listCategories } from './categoryService.js'
+import { getGstSettings } from './gstService.js'
 import { listProducts, receiveStockFromPurchase } from './productService.js'
 import { listSuppliers } from './supplierService.js'
 
@@ -99,10 +100,8 @@ export function resolveSupplierSnapshot(supplier) {
 }
 
 export function resolveDefaultGstMode(supplier) {
-  if (!supplier?.state) return 'CGST_SGST'
-  return supplier.state.trim().toLowerCase() === COMPANY_WAREHOUSE_STATE.toLowerCase()
-    ? 'CGST_SGST'
-    : 'IGST'
+  const settings = getGstSettings()
+  return resolveGstSupplyType(settings.state, supplier?.state)
 }
 
 export function resolvePaymentStatus(amountPaid, grandTotal) {

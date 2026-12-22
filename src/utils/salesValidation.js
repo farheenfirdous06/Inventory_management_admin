@@ -1,3 +1,8 @@
+import { readStoredGstSettings } from '../data/mockGst.js'
+import {
+  calculateLineGstTotals,
+  splitOrderTaxBreakdown,
+} from './gstUtils.js'
 import { roundCurrency } from './purchaseValidation.js'
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
@@ -103,25 +108,16 @@ export function validateCustomerForm(formData, existingCustomers = [], editingId
   return errors
 }
 
-export function calculateSalesLineTotals(item) {
-  const qty = Math.max(0, Number(item.orderedQty) || 0)
-  const price = Math.max(0, Number(item.sellingPrice) || 0)
-  const discountPct = Math.min(100, Math.max(0, Number(item.discountPercent) || 0))
-  const taxPct = Math.min(100, Math.max(0, Number(item.taxPercent) || 0))
-
-  const lineSubtotal = roundCurrency(qty * price)
-  const lineDiscount = roundCurrency(lineSubtotal * (discountPct / 100))
-  const lineTaxable = roundCurrency(Math.max(0, lineSubtotal - lineDiscount))
-  const lineTax = roundCurrency(lineTaxable * (taxPct / 100))
-  const lineTotal = roundCurrency(lineTaxable + lineTax)
-
-  return {
-    lineSubtotal,
-    lineDiscount,
-    lineTaxable,
-    lineTax,
-    lineTotal,
-  }
+export function calculateSalesLineTotals(item, gstSettings = null) {
+  const settings = gstSettings || readStoredGstSettings()
+  return calculateLineGstTotals({
+    qty: item.orderedQty,
+    unitPrice: item.sellingPrice,
+    discountPercent: item.discountPercent,
+    taxPercent: item.taxPercent,
+    calculationMethod: settings.calculationMethod,
+    registrationType: settings.registrationType,
+  })
 }
 
 export function calculateSalesOrderPricing({
@@ -130,10 +126,12 @@ export function calculateSalesOrderPricing({
   shippingCharges = 0,
   additionalCharges = 0,
   gstMode = 'CGST_SGST',
+  gstSettings = null,
 }) {
+  const settings = gstSettings || readStoredGstSettings()
   const computedLines = items.map((item) => ({
     ...item,
-    ...calculateSalesLineTotals(item),
+    ...calculateSalesLineTotals(item, settings),
   }))
 
   const subtotal = roundCurrency(
@@ -146,15 +144,20 @@ export function calculateSalesOrderPricing({
   const clampedOverall = roundCurrency(
     Math.min(netBeforeOverall, Math.max(0, Number(overallDiscount) || 0)),
   )
-  const taxableAmount = roundCurrency(Math.max(0, netBeforeOverall - clampedOverall))
+  const netAfterOverall = roundCurrency(Math.max(0, netBeforeOverall - clampedOverall))
+  const ratio = netBeforeOverall > 0 ? netAfterOverall / netBeforeOverall : 1
+
+  const lineTaxableTotal = roundCurrency(
+    computedLines.reduce((sum, l) => sum + l.lineTaxable, 0),
+  )
+  const taxableAmount =
+    settings.calculationMethod === 'Inclusive'
+      ? roundCurrency(lineTaxableTotal * ratio)
+      : netAfterOverall
 
   const rawTax = computedLines.reduce((sum, l) => sum + l.lineTax, 0)
-  const ratio = netBeforeOverall > 0 ? taxableAmount / netBeforeOverall : 1
   const taxTotal = roundCurrency(rawTax * ratio)
-
-  const cgstAmount = gstMode === 'CGST_SGST' ? roundCurrency(taxTotal / 2) : 0
-  const sgstAmount = gstMode === 'CGST_SGST' ? roundCurrency(taxTotal - cgstAmount) : 0
-  const igstAmount = gstMode === 'IGST' ? taxTotal : 0
+  const { cgstAmount, sgstAmount, igstAmount } = splitOrderTaxBreakdown(taxTotal, gstMode)
 
   const shipping = roundCurrency(Math.max(0, Number(shippingCharges) || 0))
   const additional = roundCurrency(Math.max(0, Number(additionalCharges) || 0))

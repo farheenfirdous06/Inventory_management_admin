@@ -19,6 +19,7 @@ import { InventoryDashboardPage } from '@/pages/inventory/InventoryDashboardPage
 import { InventoryReportsPage } from '@/pages/inventory/InventoryReportsPage'
 import { InventorySettingsPage } from '@/pages/inventory/InventorySettingsPage'
 import { InventoryValuationPage } from '@/pages/inventory/InventoryValuationPage'
+import { GstManagementPage } from '@/pages/gst/GstManagementPage'
 import { ActivityAccessLogsPage } from '@/pages/logs/ActivityAccessLogsPage'
 import { StockAdjustmentsPage } from '@/pages/inventory/StockAdjustmentsPage'
 import { StockAlertsPage } from '@/pages/inventory/StockAlertsPage'
@@ -630,6 +631,20 @@ export function AppRoutes() {
           >
             {['/admin/activity-logs', '/manager/activity-logs', '/workspace/activity-logs'].map((path) => (
               <Route key={path} path={path} element={<ActivityAccessLogsPage />} />
+            ))}
+          </Route>
+
+          {/* GST Management routes (Phase 6.1) */}
+          <Route
+            element={
+              <ProtectedRoute
+                requiredPermissions={[PERMISSIONS.SETTINGS_VIEW, PERMISSIONS.FINANCE_VIEW]}
+                permissionMode="any"
+              />
+            }
+          >
+            {['/admin/gst', '/manager/gst', '/workspace/gst'].map((path) => (
+              <Route key={path} path={path} element={<GstManagementPage />} />
             ))}
           </Route>
 

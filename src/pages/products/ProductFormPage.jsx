@@ -35,11 +35,11 @@ import {
   MOCK_BRANDS,
   MOCK_WAREHOUSES,
   PRODUCT_TYPE_OPTIONS,
-  TAX_OPTIONS,
   UNIT_OPTIONS,
 } from '@/data/mockProducts'
 import { useAuth } from '@/hooks/useAuth'
 import { listCategories } from '@/services/categoryService'
+import { getGstRateOptions } from '@/services/gstService'
 import {
   calculatePricingMetrics,
   createProduct,
@@ -547,10 +547,7 @@ export function ProductFormPage() {
                     value={formData.taxPercent}
                     onChange={handleFieldChange('taxPercent')}
                     error={errors.taxPercent}
-                    options={TAX_OPTIONS.map((t) => ({
-                      value: String(t),
-                      label: `${t}% GST`,
-                    }))}
+                    options={getGstRateOptions(formData.taxPercent)}
                   />
 
                   <FormField

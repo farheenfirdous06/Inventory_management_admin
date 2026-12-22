@@ -17,6 +17,7 @@ import {
 import { formatCurrencyINR } from '@/data/mockDashboardData'
 import { COMPANY_SELLER_INFO } from '@/data/mockSales'
 import { useAuth } from '@/hooks/useAuth'
+import { getGstSettings } from '@/services/gstService'
 import { downloadInvoiceDocument, getInvoiceById } from '@/services/salesService'
 import { getInvoiceStatusTone } from '@/utils/salesValidation'
 
@@ -40,6 +41,9 @@ export function InvoiceDetailPage() {
   }
 
   const cust = invoice.customerSnapshot || {}
+  const gstSettings = getGstSettings()
+  const sellerGstin = gstSettings.companyGstin || COMPANY_SELLER_INFO.gstin
+  const sellerRegType = gstSettings.registrationType || 'Regular'
 
   return (
     <div className="space-y-6">
@@ -85,7 +89,7 @@ export function InvoiceDetailPage() {
                 {COMPANY_SELLER_INFO.legalName}
               </h2>
               <p className="mt-1 font-mono text-xs text-slate-700">
-                GSTIN: <strong>{COMPANY_SELLER_INFO.gstin}</strong>
+                GSTIN: <strong>{sellerGstin || 'Unregistered'}</strong> • {sellerRegType}
               </p>
               <p className="mt-1 max-w-md text-xs text-slate-600">
                 {COMPANY_SELLER_INFO.address}

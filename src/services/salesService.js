@@ -9,6 +9,7 @@ import {
   writeStoredSalesOrders,
   writeStoredSalesReturns,
 } from '../data/mockSales.js'
+import { resolveGstSupplyType } from '../utils/gstUtils.js'
 import { roundCurrency } from '../utils/purchaseValidation.js'
 import {
   calculateSalesOrderPricing,
@@ -18,6 +19,7 @@ import {
 } from '../utils/salesValidation.js'
 import { listCategories } from './categoryService.js'
 import { listCustomers } from './customerService.js'
+import { getGstSettings } from './gstService.js'
 import {
   dispatchStockForSalesOrder,
   listProducts,
@@ -59,10 +61,8 @@ export function resolveSalesPaymentStatus(amountPaid, grandTotal) {
 }
 
 export function resolveDefaultSalesGstMode(customer) {
-  if (!customer?.state) return 'CGST_SGST'
-  return customer.state.trim().toLowerCase() === COMPANY_SELLER_INFO.state.toLowerCase()
-    ? 'CGST_SGST'
-    : 'IGST'
+  const settings = getGstSettings()
+  return resolveGstSupplyType(settings.state, customer?.state)
 }
 
 function resolveCustomerSnapshot(customer, overrides = {}) {
@@ -1209,7 +1209,13 @@ export function exportSalesOrdersToCsv(orders = []) {
 
 export function downloadInvoiceDocument(invoice) {
   if (!invoice) return
-  const seller = COMPANY_SELLER_INFO
+  const gstSettings = getGstSettings()
+  const seller = {
+    ...COMPANY_SELLER_INFO,
+    gstin: gstSettings.companyGstin || COMPANY_SELLER_INFO.gstin,
+    state: gstSettings.state || COMPANY_SELLER_INFO.state,
+    registrationType: gstSettings.registrationType || 'Regular',
+  }
   const cust = invoice.customerSnapshot || {}
   const gstRows =
     invoice.gstMode === 'CGST_SGST'
@@ -1235,7 +1241,7 @@ export function downloadInvoiceDocument(invoice) {
   <div class="head">
     <div>
       <h2 style="margin:0">${seller.legalName}</h2>
-      <p style="margin:4px 0;font-size:12px;">GSTIN: <strong>${seller.gstin}</strong></p>
+      <p style="margin:4px 0;font-size:12px;">GSTIN: <strong>${seller.gstin || 'Unregistered'}</strong> (${seller.registrationType} GST)</p>
       <p style="margin:0;font-size:12px;">${seller.address}</p>
     </div>
     <div style="text-align:right">
