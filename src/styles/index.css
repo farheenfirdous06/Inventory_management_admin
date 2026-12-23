@@ -128,3 +128,22 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+@media print {
+  aside,
+  header,
+  .no-print {
+    display: none !important;
+  }
+
+  body,
+  html,
+  #root {
+    background: #ffffff !important;
+  }
+
+  .print-invoice-sheet {
+    border: none !important;
+    box-shadow: none !important;
+  }
+}

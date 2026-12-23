@@ -20,6 +20,10 @@ import { InventoryReportsPage } from '@/pages/inventory/InventoryReportsPage'
 import { InventorySettingsPage } from '@/pages/inventory/InventorySettingsPage'
 import { InventoryValuationPage } from '@/pages/inventory/InventoryValuationPage'
 import { GstManagementPage } from '@/pages/gst/GstManagementPage'
+import { InvoiceManagementPage } from '@/pages/invoices/InvoiceManagementPage'
+import { PurchaseInvoiceFormPage } from '@/pages/invoices/PurchaseInvoiceFormPage'
+import { SalesInvoiceFormPage } from '@/pages/invoices/SalesInvoiceFormPage'
+import { UnifiedInvoiceDetailPage } from '@/pages/invoices/UnifiedInvoiceDetailPage'
 import { ActivityAccessLogsPage } from '@/pages/logs/ActivityAccessLogsPage'
 import { StockAdjustmentsPage } from '@/pages/inventory/StockAdjustmentsPage'
 import { StockAlertsPage } from '@/pages/inventory/StockAlertsPage'
@@ -119,6 +123,12 @@ const INVENTORY_MOVEMENT_BASE_PATHS = [
   '/manager/movements',
   '/staff/movements',
   '/workspace/movements',
+]
+
+const INVOICE_BASE_PATHS = [
+  '/admin/invoices',
+  '/manager/invoices',
+  '/workspace/invoices',
 ]
 
 const REPORT_ACTIONS = [
@@ -631,6 +641,107 @@ export function AppRoutes() {
           >
             {['/admin/activity-logs', '/manager/activity-logs', '/workspace/activity-logs'].map((path) => (
               <Route key={path} path={path} element={<ActivityAccessLogsPage />} />
+            ))}
+          </Route>
+
+          {/* Invoice Management module routes (Phase 6.2) */}
+          <Route
+            element={
+              <ProtectedRoute
+                requiredPermissions={[
+                  PERMISSIONS.FINANCE_VIEW,
+                  PERMISSIONS.SALES_VIEW,
+                  PERMISSIONS.ORDERS_VIEW,
+                ]}
+                permissionMode="any"
+              />
+            }
+          >
+            {INVOICE_BASE_PATHS.map((base) => (
+              <Route key={base} path={base} element={<InvoiceManagementPage />} />
+            ))}
+            {INVOICE_BASE_PATHS.map((base) => (
+              <Route
+                key={`${base}-detail`}
+                path={`${base}/:invoiceId`}
+                element={<UnifiedInvoiceDetailPage />}
+              />
+            ))}
+          </Route>
+
+          <Route
+            element={
+              <ProtectedRoute
+                requiredPermissions={[PERMISSIONS.FINANCE_CREATE, PERMISSIONS.SALES_CREATE]}
+                permissionMode="any"
+              />
+            }
+          >
+            {INVOICE_BASE_PATHS.map((base) => (
+              <Route
+                key={`${base}-sales-new`}
+                path={`${base}/sales/new`}
+                element={<SalesInvoiceFormPage />}
+              />
+            ))}
+          </Route>
+
+          <Route
+            element={
+              <ProtectedRoute
+                requiredPermissions={[
+                  PERMISSIONS.FINANCE_CREATE,
+                  PERMISSIONS.SALES_CREATE,
+                  PERMISSIONS.SALES_EDIT,
+                ]}
+                permissionMode="any"
+              />
+            }
+          >
+            {INVOICE_BASE_PATHS.map((base) => (
+              <Route
+                key={`${base}-sales-edit`}
+                path={`${base}/sales/:invoiceId/edit`}
+                element={<SalesInvoiceFormPage />}
+              />
+            ))}
+          </Route>
+
+          <Route
+            element={
+              <ProtectedRoute
+                requiredPermissions={[PERMISSIONS.FINANCE_CREATE, PERMISSIONS.ORDERS_CREATE]}
+                permissionMode="any"
+              />
+            }
+          >
+            {INVOICE_BASE_PATHS.map((base) => (
+              <Route
+                key={`${base}-purchase-new`}
+                path={`${base}/purchase/new`}
+                element={<PurchaseInvoiceFormPage />}
+              />
+            ))}
+          </Route>
+
+          <Route
+            element={
+              <ProtectedRoute
+                requiredPermissions={[
+                  PERMISSIONS.FINANCE_CREATE,
+                  PERMISSIONS.ORDERS_CREATE,
+                  PERMISSIONS.ORDERS_EDIT,
+                ]}
+                permissionMode="any"
+              />
+            }
+          >
+            {INVOICE_BASE_PATHS.map((base) => (
+              <Route
+                key={`${base}-purchase-edit`}
+                path={`${base}/purchase/:invoiceId/edit`}
+                element={<PurchaseInvoiceFormPage />}
+              />
             ))}
           </Route>
 

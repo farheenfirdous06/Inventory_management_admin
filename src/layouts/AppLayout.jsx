@@ -50,6 +50,7 @@ export function AppLayout({ children }) {
         const isCategoriesRoute = activeItem.to.includes('/categories')
         const isSuppliersRoute = activeItem.to.includes('/suppliers')
         const isOrdersRoute = activeItem.to.includes('/orders')
+        const isInvoicesRoute = activeItem.to.includes('/invoices')
         const isSalesRoute = activeItem.to.includes('/sales')
         const isWarehousesRoute = activeItem.to.includes('/warehouses')
         const isMovementsRoute = activeItem.to.includes('/movements')
@@ -63,8 +64,10 @@ export function AppLayout({ children }) {
             ? 'Supplier'
             : isOrdersRoute
               ? 'Purchase Order'
-              : isSalesRoute
-                ? 'Sales Order'
+              : isInvoicesRoute
+                ? 'Invoice'
+                : isSalesRoute
+                  ? 'Sales Order'
                 : isWarehousesRoute
                   ? 'Warehouse'
                   : isUsersRoute
@@ -77,7 +80,13 @@ export function AppLayout({ children }) {
                         ? 'Permission'
                         : 'Product'
         const subTrail =
-          isOrdersRoute && location.pathname.endsWith('/reports')
+          isInvoicesRoute && location.pathname.endsWith('/sales/new')
+            ? 'Create Sales Invoice'
+            : isInvoicesRoute && location.pathname.endsWith('/purchase/new')
+              ? 'Create Purchase Invoice'
+              : isInvoicesRoute && location.pathname.endsWith('/edit')
+                ? 'Edit Draft Invoice'
+                : isOrdersRoute && location.pathname.endsWith('/reports')
             ? 'Purchase Reports'
             : isSalesRoute && location.pathname.endsWith('/customers')
               ? 'Customers'
