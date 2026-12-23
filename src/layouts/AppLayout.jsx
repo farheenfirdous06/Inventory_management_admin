@@ -51,6 +51,7 @@ export function AppLayout({ children }) {
         const isSuppliersRoute = activeItem.to.includes('/suppliers')
         const isOrdersRoute = activeItem.to.includes('/orders')
         const isInvoicesRoute = activeItem.to.includes('/invoices')
+        const isReturnsRoute = activeItem.to.includes('/returns')
         const isSalesRoute = activeItem.to.includes('/sales')
         const isWarehousesRoute = activeItem.to.includes('/warehouses')
         const isMovementsRoute = activeItem.to.includes('/movements')
@@ -66,8 +67,10 @@ export function AppLayout({ children }) {
               ? 'Purchase Order'
               : isInvoicesRoute
                 ? 'Invoice'
-                : isSalesRoute
-                  ? 'Sales Order'
+                : isReturnsRoute
+                  ? 'Return'
+                  : isSalesRoute
+                    ? 'Sales Order'
                 : isWarehousesRoute
                   ? 'Warehouse'
                   : isUsersRoute

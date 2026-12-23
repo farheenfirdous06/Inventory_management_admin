@@ -1,12 +1,21 @@
-import { NavLink } from 'react-router-dom'
+import { useMemo, useState } from 'react'
+import { NavLink, useLocation } from 'react-router-dom'
 import {
   Boxes,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   LogOut,
   ShieldCheck,
   X,
 } from 'lucide-react'
+
+function isItemActivePath(item, pathname) {
+  if (!item?.to) return false
+  if (item.end) return pathname === item.to
+  return pathname === item.to || pathname.startsWith(`${item.to}/`)
+}
 
 export function Sidebar({
   navigationGroups = [],
@@ -17,7 +26,43 @@ export function Sidebar({
   onCloseMobile,
   onLogout,
 }) {
+  const location = useLocation()
   const roleName = user?.assignedRole?.name || 'Pending Role'
+
+  const activeGroupId = useMemo(() => {
+    const matched = navigationGroups.find(
+      (group) =>
+        group.collapsible !== false &&
+        group.items.some((item) => isItemActivePath(item, location.pathname)),
+    )
+    return matched?.id || null
+  }, [navigationGroups, location.pathname])
+
+  const defaultOpenGroupId = useMemo(() => {
+    if (activeGroupId) return activeGroupId
+    const firstCollapsible = navigationGroups.find((g) => g.collapsible !== false)
+    return firstCollapsible?.id || null
+  }, [activeGroupId, navigationGroups])
+
+  const [openOverrides, setOpenOverrides] = useState({})
+  const [prevActiveGroupId, setPrevActiveGroupId] = useState(activeGroupId)
+
+  if (activeGroupId !== prevActiveGroupId) {
+    setPrevActiveGroupId(activeGroupId)
+    if (activeGroupId) {
+      setOpenOverrides((prev) => ({ ...prev, [activeGroupId]: true }))
+    }
+  }
+
+  const isGroupExpanded = (groupId) => {
+    if (groupId in openOverrides) return openOverrides[groupId]
+    return groupId === defaultOpenGroupId
+  }
+
+  const toggleGroup = (groupId) => {
+    const current = isGroupExpanded(groupId)
+    setOpenOverrides((prev) => ({ ...prev, [groupId]: !current }))
+  }
 
   const renderNavContent = (isCompact) => (
     <div className="flex h-full flex-col bg-[#090d16] text-slate-100 select-none">
@@ -68,47 +113,147 @@ export function Sidebar({
         </button>
       </div>
 
-      {/* Navigation Groups */}
+      {/* Hierarchical Collapsible Navigation */}
       <nav
         aria-label="Workspace navigation"
-        className="flex-1 overflow-y-auto px-2.5 py-3 space-y-3.5"
+        className="flex-1 overflow-y-auto px-2.5 py-3 space-y-1.5"
       >
-        {navigationGroups.map((group) => (
-          <div key={group.id}>
-            {!isCompact && (
-              <p className="mb-1 px-2.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500">
-                {group.label}
-              </p>
-            )}
-            <ul className="space-y-0.5">
-              {group.items.map((item) => {
-                const Icon = item.icon
-                return (
-                  <li key={item.id}>
-                    <NavLink
-                      to={item.to}
-                      end={item.end}
-                      title={isCompact ? item.label : undefined}
-                      onClick={onCloseMobile}
-                      className={({ isActive }) =>
-                        `group flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-all duration-150 ${
-                          isCompact ? 'justify-center px-2' : ''
-                        } ${
-                          isActive
-                            ? 'bg-teal-500/15 text-teal-300 ring-1 ring-teal-400/25 shadow-2xs'
-                            : 'text-slate-300 hover:bg-white/[0.06] hover:text-white'
-                        }`
-                      }
-                    >
-                      {Icon && <Icon className="h-4 w-4 shrink-0" />}
-                      {!isCompact && <span className="truncate">{item.label}</span>}
-                    </NavLink>
-                  </li>
-                )
-              })}
-            </ul>
-          </div>
-        ))}
+        {navigationGroups.map((group) => {
+          // Top-level direct link group (e.g., Dashboard)
+          if (group.collapsible === false) {
+            return (
+              <ul key={group.id} className="space-y-0.5 pb-1">
+                {group.items.map((item) => {
+                  const Icon = item.icon
+                  return (
+                    <li key={item.id}>
+                      <NavLink
+                        to={item.to}
+                        end={item.end}
+                        title={isCompact ? item.label : undefined}
+                        onClick={onCloseMobile}
+                        className={({ isActive }) =>
+                          `group flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-all duration-150 ${
+                            isCompact ? 'justify-center px-2' : ''
+                          } ${
+                            isActive
+                              ? 'bg-teal-500/15 text-teal-300 ring-1 ring-teal-400/25 shadow-2xs'
+                              : 'text-slate-300 hover:bg-white/[0.06] hover:text-white'
+                          }`
+                        }
+                      >
+                        {Icon && <Icon className="h-4 w-4 shrink-0" />}
+                        {!isCompact && <span className="truncate">{item.label}</span>}
+                      </NavLink>
+                    </li>
+                  )
+                })}
+              </ul>
+            )
+          }
+
+          // Compact icon-only desktop rail
+          if (isCompact) {
+            return (
+              <ul
+                key={group.id}
+                className="space-y-0.5 border-t border-white/[0.07] pt-1.5"
+              >
+                {group.items.map((item) => {
+                  const Icon = item.icon
+                  return (
+                    <li key={item.id}>
+                      <NavLink
+                        to={item.to}
+                        end={item.end}
+                        title={item.label}
+                        onClick={onCloseMobile}
+                        className={({ isActive }) =>
+                          `group flex items-center justify-center rounded-lg px-2 py-1.5 text-[13px] font-medium transition-all duration-150 ${
+                            isActive
+                              ? 'bg-teal-500/15 text-teal-300 ring-1 ring-teal-400/25 shadow-2xs'
+                              : 'text-slate-400 hover:bg-white/[0.06] hover:text-white'
+                          }`
+                        }
+                      >
+                        {Icon && <Icon className="h-4 w-4 shrink-0" />}
+                      </NavLink>
+                    </li>
+                  )
+                })}
+              </ul>
+            )
+          }
+
+          const GroupIcon = group.icon
+          const expanded = isGroupExpanded(group.id)
+          const hasActiveChild = group.id === activeGroupId
+
+          return (
+            <div key={group.id} className="pt-0.5">
+              <button
+                type="button"
+                onClick={() => toggleGroup(group.id)}
+                aria-expanded={expanded}
+                className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-[13px] font-semibold transition-colors cursor-pointer ${
+                  hasActiveChild
+                    ? 'text-white'
+                    : 'text-slate-300 hover:bg-white/[0.06] hover:text-white'
+                }`}
+              >
+                <span className="flex min-w-0 items-center gap-2.5">
+                  {GroupIcon && (
+                    <GroupIcon
+                      className={`h-4 w-4 shrink-0 ${
+                        hasActiveChild ? 'text-teal-400' : 'text-slate-400'
+                      }`}
+                    />
+                  )}
+                  <span className="truncate">{group.label}</span>
+                </span>
+                {expanded ? (
+                  <ChevronUp className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                ) : (
+                  <ChevronDown className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                )}
+              </button>
+
+              {expanded && (
+                <ul className="mt-0.5 space-y-0.5 pl-3">
+                  {group.items.map((item) => (
+                    <li key={item.id}>
+                      <NavLink
+                        to={item.to}
+                        end={item.end}
+                        onClick={onCloseMobile}
+                        className={({ isActive }) =>
+                          `group flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium transition-all duration-150 ${
+                            isActive
+                              ? 'bg-teal-500/15 text-teal-300 ring-1 ring-teal-400/25 shadow-2xs'
+                              : 'text-slate-400 hover:bg-white/[0.06] hover:text-white'
+                          }`
+                        }
+                      >
+                        {({ isActive }) => (
+                          <>
+                            <span
+                              className={`h-1.5 w-1.5 shrink-0 rounded-full transition-colors ${
+                                isActive
+                                  ? 'bg-teal-400'
+                                  : 'bg-slate-500 group-hover:bg-slate-300'
+                              }`}
+                            />
+                            <span className="truncate">{item.label}</span>
+                          </>
+                        )}
+                      </NavLink>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )
+        })}
       </nav>
 
       {/* Bottom Role & Logout Footer */}

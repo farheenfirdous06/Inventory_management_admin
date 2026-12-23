@@ -26,6 +26,8 @@ import { SalesInvoiceFormPage } from '@/pages/invoices/SalesInvoiceFormPage'
 import { UnifiedInvoiceDetailPage } from '@/pages/invoices/UnifiedInvoiceDetailPage'
 import { PaymentManagementPage } from '@/pages/payments/PaymentManagementPage'
 import { ExpenseManagementPage } from '@/pages/expenses/ExpenseManagementPage'
+import { ReturnFormPage } from '@/pages/returns/ReturnFormPage'
+import { ReturnsManagementPage } from '@/pages/returns/ReturnsManagementPage'
 import { ActivityAccessLogsPage } from '@/pages/logs/ActivityAccessLogsPage'
 import { StockAdjustmentsPage } from '@/pages/inventory/StockAdjustmentsPage'
 import { StockAlertsPage } from '@/pages/inventory/StockAlertsPage'
@@ -772,6 +774,49 @@ export function AppRoutes() {
           >
             {['/admin/expenses', '/manager/expenses', '/workspace/expenses'].map((path) => (
               <Route key={path} path={path} element={<ExpenseManagementPage />} />
+            ))}
+          </Route>
+
+          {/* Sales & Purchase Returns routes (Phase 7.1) */}
+          <Route
+            element={
+              <ProtectedRoute
+                requiredPermissions={[
+                  PERMISSIONS.SALES_VIEW,
+                  PERMISSIONS.ORDERS_VIEW,
+                  PERMISSIONS.MOVEMENTS_VIEW,
+                ]}
+                permissionMode="any"
+              />
+            }
+          >
+            {['/admin/returns', '/manager/returns', '/workspace/returns'].map((path) => (
+              <Route key={path} path={path} element={<ReturnsManagementPage />} />
+            ))}
+          </Route>
+
+          <Route
+            element={
+              <ProtectedRoute
+                requiredPermissions={[
+                  PERMISSIONS.SALES_EDIT,
+                  PERMISSIONS.ORDERS_EDIT,
+                  PERMISSIONS.MOVEMENTS_DISPATCH,
+                  PERMISSIONS.INVENTORY_ADJUST,
+                ]}
+                permissionMode="any"
+              />
+            }
+          >
+            {['/admin/returns', '/manager/returns', '/workspace/returns'].map((base) => (
+              <Route key={`${base}-new`} path={`${base}/new`} element={<ReturnFormPage />} />
+            ))}
+            {['/admin/returns', '/manager/returns', '/workspace/returns'].map((base) => (
+              <Route
+                key={`${base}-edit`}
+                path={`${base}/:returnId/edit`}
+                element={<ReturnFormPage />}
+              />
             ))}
           </Route>
 
