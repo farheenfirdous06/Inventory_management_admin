@@ -24,6 +24,8 @@ import { InvoiceManagementPage } from '@/pages/invoices/InvoiceManagementPage'
 import { PurchaseInvoiceFormPage } from '@/pages/invoices/PurchaseInvoiceFormPage'
 import { SalesInvoiceFormPage } from '@/pages/invoices/SalesInvoiceFormPage'
 import { UnifiedInvoiceDetailPage } from '@/pages/invoices/UnifiedInvoiceDetailPage'
+import { PaymentManagementPage } from '@/pages/payments/PaymentManagementPage'
+import { ExpenseManagementPage } from '@/pages/expenses/ExpenseManagementPage'
 import { ActivityAccessLogsPage } from '@/pages/logs/ActivityAccessLogsPage'
 import { StockAdjustmentsPage } from '@/pages/inventory/StockAdjustmentsPage'
 import { StockAlertsPage } from '@/pages/inventory/StockAlertsPage'
@@ -742,6 +744,34 @@ export function AppRoutes() {
                 path={`${base}/purchase/:invoiceId/edit`}
                 element={<PurchaseInvoiceFormPage />}
               />
+            ))}
+          </Route>
+
+          {/* Payment Management routes (Phase 6.3) */}
+          <Route
+            element={
+              <ProtectedRoute
+                requiredPermissions={[PERMISSIONS.FINANCE_VIEW, PERMISSIONS.FINANCE_CREATE]}
+                permissionMode="any"
+              />
+            }
+          >
+            {['/admin/payments', '/manager/payments', '/workspace/payments'].map((path) => (
+              <Route key={path} path={path} element={<PaymentManagementPage />} />
+            ))}
+          </Route>
+
+          {/* Expense Management routes (Phase 6.4) */}
+          <Route
+            element={
+              <ProtectedRoute
+                requiredPermissions={[PERMISSIONS.FINANCE_VIEW, PERMISSIONS.FINANCE_CREATE]}
+                permissionMode="any"
+              />
+            }
+          >
+            {['/admin/expenses', '/manager/expenses', '/workspace/expenses'].map((path) => (
+              <Route key={path} path={path} element={<ExpenseManagementPage />} />
             ))}
           </Route>
 

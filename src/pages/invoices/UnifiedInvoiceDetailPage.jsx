@@ -400,6 +400,14 @@ export function UnifiedInvoiceDetailPage() {
                   {formatCurrencyINR(invoice.grandTotal)}
                 </span>
               </div>
+              <div className="flex justify-between text-emerald-700 font-semibold">
+                <span>Amount Paid</span>
+                <span className="font-mono">{formatCurrencyINR(invoice.amountPaid || 0)}</span>
+              </div>
+              <div className="flex justify-between text-amber-700 font-bold">
+                <span>Remaining Balance</span>
+                <span className="font-mono">{formatCurrencyINR(invoice.outstandingAmount || 0)}</span>
+              </div>
             </div>
           </div>
         </CardContent>
